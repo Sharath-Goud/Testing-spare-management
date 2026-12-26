@@ -11,317 +11,43 @@
 
 <div class="prpo-page-wrapper">
 
-    <div class="prpo-form-panel">
-        <h5><i class="fa-solid fa-cart-shopping"></i> Add / Modify PR/PO Record</h5>
+    <div class="prpo-report-card">
 
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div class="alert alert-success" style="font-size: 0.78rem; padding: 8px;">
-                ✅ @TempData["SuccessMessage"]
-            </div>
-        }
-        @if (TempData["ErrorMessage"] != null)
-        {
-            <div class="alert alert-danger" style="font-size: 0.78rem; padding: 8px;">
-                ⚠ @TempData["ErrorMessage"]
-            </div>
-        }
-
-        <form asp-controller="PrPoTracker" asp-action="Save" method="post" id="prpoForm">
-            <input type="hidden" id="editRecordId" name="id" value="" />
-            <input type="hidden" id="isEditMode" value="false" />
-            @Html.AntiForgeryToken()
-            <input type="hidden" asp-for="ActiveYear" value="@activeYear" />
-
-            <!-- Calendar -->
-            <div class="form-group">
-                <label>
-                    <i class="fa-solid fa-calendar-days"></i>
-                    Select Requisition Date
-                </label>
-
-                <div class="calendar-header">
-                    <button type="button" id="prevMonth">
-                        <i class="fa-solid fa-chevron-left"></i> Prev
-                    </button>
-
-                    <span id="calendarMonthYear">
-                        @Model.RequisitionDate.ToString("MMMM yyyy")
-                    </span>
-
-                    <button type="button" id="nextMonth">
-                        Next <i class="fa-solid fa-chevron-right"></i>
-                    </button>
+        <div class="prpo-report-header">
+            <div class="prpo-title">
+                <div class="prpo-title-icon">
+                    <i class="fa-solid fa-clipboard-list"></i>
                 </div>
-
-                <div class="calendar-grid" id="calendarGrid">
-                    <div class="day-label">S</div>
-                    <div class="day-label">M</div>
-                    <div class="day-label">T</div>
-                    <div class="day-label">W</div>
-                    <div class="day-label">T</div>
-                    <div class="day-label">F</div>
-                    <div class="day-label">S</div>
-                </div>
-
-                <input asp-for="RequisitionDate"
-                       type="date"
-                       id="RequisitionDate"
-                       class="form-control-custom" />
-            </div>
-
-            <!-- PROJECT CODE -->
-            <div class="form-group">
-                <label for="projectDropdown">
-                    <i class="fa-solid fa-folder"></i> Project
-                </label>
-
-                <select id="projectDropdown" class="form-control-custom">
-                    <option value="">-- Select Existing Project --</option>
-
-                    @if (Model.Projects != null && Model.Projects.Any())
-                    {
-                        foreach (var project in Model.Projects)
-                        {
-                            <option value="@project.ProjectCode">
-                                @project.ProjectCode
-                            </option>
-                        }
-                    }
-
-                    <option value="__NEW__">➕ Enter New Project Code...</option>
-                </select>
-
-                <input type="text"
-                       id="projectNewInput"
-                       class="form-control-custom"
-                       placeholder="Type new project code (e.g. D123X)"
-                       style="display: none; margin-top: 6px;" />
-
-                <input type="hidden"
-                       asp-for="ProjectCode"
-                       id="projectFinalValue" />
-
-                <span asp-validation-for="ProjectCode"
-                      class="text-danger small"></span>
-            </div>
-
-            <!-- PR Number -->
-            <div class="form-group">
-                <label>Purchase Request (PR) No.</label>
-                <input asp-for="PrNumber" class="form-control-custom" placeholder="e.g. PR20260701" />
-                <span asp-validation-for="PrNumber" class="text-danger small"></span>
-            </div>
-
-            <!-- PO STATUS -->
-            <div class="form-group">
-                <label>PO Status</label>
-                <select id="poStatusDropdown" class="form-control-custom">
-                    <option value="">-- Select PO Status --</option>
-                    @if (Model.PoStatuses != null && Model.PoStatuses.Any())
-                    {
-                        foreach (var status in Model.PoStatuses)
-                        {
-                            <option value="@status.StatusName">@status.StatusName</option>
-                        }
-                    }
-                    <option value="__NEW__">➕ Enter New Status...</option>
-                </select>
-                <input type="text" id="poStatusNewInput" class="form-control-custom"
-                       placeholder="Type new PO status"
-                       style="display: none; margin-top: 6px;" />
-                <input type="hidden" asp-for="PoStatus" id="poStatusFinalValue" />
-                <span asp-validation-for="PoStatus" class="text-danger small"></span>
-            </div>
-
-            <!-- ORIGIN -->
-            <div class="form-group">
-                <label>Purchase Origin Region</label>
-                <select id="originDropdown" class="form-control-custom">
-                    <option value="">-- Select Origin --</option>
-                    @if (Model.Origins != null && Model.Origins.Any())
-                    {
-                        foreach (var origin in Model.Origins)
-                        {
-                            <option value="@origin.OriginName"
-                                    data-tax="@origin.TaxPercent"
-                                    data-currency="@origin.CurrencySymbol">
-                                @origin.OriginName
-                            </option>
-                        }
-                    }
-                    <option value="__NEW__">➕ Enter New Origin...</option>
-                </select>
-                <input type="text" id="originNewInput" class="form-control-custom"
-                       placeholder="Type new origin (e.g. Vietnam Purchase_VN)"
-                       style="display: none; margin-top: 6px;" />
-                <input type="hidden" asp-for="PurchaseOriginRegion" id="originFinalValue" />
-                <span asp-validation-for="PurchaseOriginRegion" class="text-danger small"></span>
-            </div>
-
-            <!-- BUYER -->
-            <div class="form-group">
-                <label><i class="fa-solid fa-user"></i> Buyer Name</label>
-                <select id="buyerDropdown" class="form-control-custom">
-                    <option value="">-- Select Existing Buyer --</option>
-                    @if (Model.Buyers != null && Model.Buyers.Any())
-                    {
-                        foreach (var buyer in Model.Buyers)
-                        {
-                            <option value="@buyer.BuyerName">@buyer.BuyerName</option>
-                        }
-                    }
-                    <option value="__NEW__">➕ Enter New Buyer Name...</option>
-                </select>
-                <input type="text" id="buyerNewInput" class="form-control-custom"
-                       placeholder="Type new buyer name"
-                       style="display: none; margin-top: 6px;" />
-                <input type="hidden" asp-for="BuyerName" id="buyerFinalValue" />
-                <span asp-validation-for="BuyerName" class="text-danger small"></span>
-            </div>
-
-            <!-- VENDOR -->
-            <div class="form-group">
-                <label>
-                    <i class="fa-solid fa-building"></i> Vendor Name
-                </label>
-
-                <input type="text"
-                       asp-for="VendorName"
-                       class="form-control-custom"
-                       placeholder="Enter vendor name" />
-
-                <span asp-validation-for="VendorName"
-                      class="text-danger small"></span>
-            </div>
-
-            <!-- Target Spare / Test Item Asset -->
-            <div class="form-group">
-                <label for="AssetTarget">
-                    <i class="fa-solid fa-microchip"></i>
-                    Spare Item
-                </label>
-
-                <select asp-for="AssetTarget"
-                        id="AssetTarget"
-                        class="form-control-custom"
-                        required>
-                    <option value="">-- Select Spare Item --</option>
-
-                    @if (ViewBag.AssetTargets != null)
-                    {
-                        foreach (string description in ViewBag.AssetTargets)
-                        {
-                            <option value="@description">@description</option>
-                        }
-                    }
-                </select>
-
-                <span asp-validation-for="AssetTarget"
-                      class="text-danger small"></span>
-            </div>
-
-
-            <!-- Quantity -->
-            <div class="form-group">
-                <label>Quantity</label>
-                <input asp-for="Quantity"
-                       type="number"
-                       min="1"
-                       value=""
-                       class="form-control-custom"
-                       placeholder="e.g. 5" />
-                <span asp-validation-for="Quantity"
-                      class="text-danger small"></span>
-            </div>
-
-            <!-- Unit Price -->
-            <div class="form-group">
-                <label>Unit Price</label>
-                <input asp-for="UnitPrice"
-                       type="number"
-                       min="0"
-                       step="0.01"
-                       value=""
-                       class="form-control-custom"
-                       placeholder="Enter unit price..." />
-                <span asp-validation-for="UnitPrice"
-                      class="text-danger small"></span>
-            </div>
-
-            <!-- Tax Summary Box -->
-            <div class="tax-summary-box">
-                <div style="margin-bottom: 6px;">
-                    <span class="label" id="appliedTaxLabel">Applied Tax: -- Select Origin --</span>
-                </div>
-                <div style="margin-bottom: 4px;">
-                    <span class="label">Subtotal:</span>
-                    <span class="value" id="subtotalDisplay">0.00</span>
-                </div>
-                <div style="margin-bottom: 4px;">
-                    <span class="label">Tax Amount:</span>
-                    <span class="value" id="taxDisplay">0.00</span>
-                </div>
-                <div class="total-line">
-                    <span>Total Cost:</span>
-                    <span id="totalDisplay" style="float: right;">0.00</span>
+                <div>
+                    <h5>PR &amp; PO Tracker</h5>
+                    <span>Procurement requisition &amp; purchase tracking ledger</span>
                 </div>
             </div>
 
-            <input type="hidden" asp-for="TaxPercent" value="0" id="taxPercentInput" />
-
-            <!-- Shipment Tracking -->
-            <div class="form-group">
-                <label>Shipment Tracking Number</label>
-                <input asp-for="ShipmentTrackingNo" class="form-control-custom" placeholder="e.g. TRK-984251" />
+            <div class="prpo-header-actions">
+                <button type="button"
+                        class="btn-add-prpo"
+                        onclick="openAddModal()">
+                    <i class="fa-solid fa-plus"></i>
+                    Add Item
+                </button>
             </div>
+        </div>
 
-            <!-- Delivery Date -->
-            <div class="form-group">
-                <label>Estimated / Actual Delivery Date</label>
-                <input asp-for="DeliveryDate" type="date" class="form-control-custom" />
-            </div>
-
-            <!-- SHIPMENT STATUS -->
-            <div class="form-group">
-                <label>Status of Shipment</label>
-                <select id="shipmentStatusDropdown" class="form-control-custom">
-                    <option value="">-- Select Status --</option>
-                    @if (Model.ShipmentStatuses != null && Model.ShipmentStatuses.Any())
-                    {
-                        foreach (var shipStatus in Model.ShipmentStatuses)
-                        {
-                            <option value="@shipStatus.StatusName">@shipStatus.StatusName</option>
-                        }
-                    }
-                    <option value="__NEW__">➕ Enter New Shipment Status...</option>
-                </select>
-                <input type="text" id="shipmentStatusNewInput" class="form-control-custom"
-                       placeholder="Type new shipment status"
-                       style="display: none; margin-top: 6px;" />
-                <input type="hidden" asp-for="ShipmentStatus" id="shipmentStatusFinalValue" />
-            </div>
-
-            <!-- Remarks -->
-            <div class="form-group">
-                <label>Remarks / Requirement Notes</label>
-                <input asp-for="Remarks" class="form-control-custom" placeholder="Tracking comments notes" />
-            </div>
-
-            <!-- Buttons -->
-            <button type="submit" class="btn-log-prpo">Log Procurement Row</button>
-            <button type="reset"
-                    class="btn-cancel-prpo"
-                    onclick="cancelEditMode()">
-                Cancel Modification
-            </button>
-        </form>
-    </div>
-
-    <!-- ========================================================= -->
-    <!-- RIGHT PANEL: PROCUREMENT LEDGER                           -->
-    <!-- ========================================================= -->
-    <div class="prpo-ledger-panel">
+        <div class="prpo-alerts">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    <i class="fa-solid fa-circle-check"></i> @TempData["SuccessMessage"]
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">
+                    <i class="fa-solid fa-triangle-exclamation"></i> @TempData["ErrorMessage"]
+                </div>
+            }
+        </div>
 
         <div class="prpo-ledger-header">
             <h5><i class="fa-solid fa-book"></i> Procurement Requisition & Purchase Tracking Ledger</h5>
@@ -410,6 +136,7 @@
             <table class="prpo-table" id="prpoTable">
                 <thead>
                     <tr>
+                        <th>S.NO</th>
                         <th>DATE</th>
                         <th>SPARE ITEM</th>
                         <th>PR NUMBER</th>
@@ -437,6 +164,7 @@
                                 data-buyer="@item.BuyerName"
                                 data-month="@item.RequisitionDate.Month"
                                 data-status="@item.PoStatus">
+                                <td class="prpo-serial-number"></td>
                                 <td>@item.RequisitionDate.ToString("yyyy-MM-dd")</td>
                                 <td>
                                     <span class="spare-item-name">
@@ -461,10 +189,22 @@
                                 <td>@item.BuyerName</td>
                                 <td>@item.VendorName</td>
                                 <td>@item.Quantity</td>
-                                <td>&#8377;@item.UnitPrice.ToString("N2")</td>
+                                @{
+                                    bool isChina = string.Equals(
+                                    item.PurchaseOriginRegion?.Trim(),
+                                    "China Purchase_CN",
+                                    StringComparison.OrdinalIgnoreCase);
+
+                                    string currencySymbol = isChina ? "¥" : "₹";
+                                }
+
+                                <td>
+                                    @currencySymbol@item.UnitPrice.ToString("N2")
+                                </td>
+
                                 <td>
                                     <strong style="color: #28a745;">
-                                        &#8377;@item.TotalCost.ToString("N2")
+                                        @currencySymbol@item.TotalCost.ToString("N2")
                                     </strong>
                                 </td>
                                 <td>
@@ -499,8 +239,8 @@
                     }
                     else
                     {
-                        <tr>
-                            <td colspan="16">
+                        <tr class="prpo-empty-row">
+                            <td colspan="17">
                                 <div class="prpo-empty">
                                     <i class="fa-solid fa-inbox"></i>
                                     No PR/PO logs tracked for year @activeYear. Submit a record using the form.
@@ -511,7 +251,314 @@
                 </tbody>
             </table>
         </div>
+        <div id="prpoPagination" class="prpo-pagination"></div>
     </div>
+
+    <!-- ========================================================= -->
+    <!-- ADD / EDIT PR & PO MODAL                                 -->
+    <!-- ========================================================= -->
+    <div id="prpoModal"
+         class="prpo-modal"
+         aria-hidden="true">
+
+        <div class="prpo-modal-dialog"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="prpoModalTitle">
+
+            <div class="prpo-modal-header">
+                <div class="prpo-modal-title-wrap">
+                    <div class="prpo-modal-icon">
+                        <i class="fa-solid fa-plus" id="prpoModalIcon"></i>
+                    </div>
+                    <div>
+                        <h3 id="prpoModalTitle">Add PR / PO Record</h3>
+                        <span id="prpoModalSubtitle">Enter procurement information</span>
+                    </div>
+                </div>
+
+                <button type="button"
+                        class="prpo-modal-close"
+                        onclick="closePrpoModal()"
+                        aria-label="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="prpo-modal-body">
+                <form asp-controller="PrPoTracker" asp-action="Save" method="post" id="prpoForm">
+                    <input type="hidden" id="editRecordId" name="id" value="" />
+                    <input type="hidden" id="isEditMode" value="false" />
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ActiveYear" value="@activeYear" />
+
+                    <div class="prpo-form-group">
+                        <label for="RequisitionDate">
+                            <i class="fa-solid fa-calendar-days"></i>
+                            Requisition Date
+                        </label>
+
+                        <input type="date"
+                               id="RequisitionDate"
+                               name="RequisitionDate"
+                               class="prpo-control"
+                               value="@Model.RequisitionDate.ToString("yyyy-MM-dd")"
+                               required />
+
+                        <span asp-validation-for="RequisitionDate"
+                              class="prpo-validation"></span>
+                    </div>
+
+                    <!-- PROJECT CODE -->
+                    <div class="form-group">
+                        <label for="projectDropdown">
+                            <i class="fa-solid fa-folder"></i> Project
+                        </label>
+
+                        <select id="projectDropdown" class="form-control-custom">
+                            <option value="">-- Select Existing Project --</option>
+
+                            @if (Model.Projects != null && Model.Projects.Any())
+                            {
+                                foreach (var project in Model.Projects)
+                                {
+                                    <option value="@project.ProjectCode">
+                                        @project.ProjectCode
+                                    </option>
+                                }
+                            }
+
+                            <option value="__NEW__">➕ Enter New Project Code...</option>
+                        </select>
+
+                        <input type="text"
+                               id="projectNewInput"
+                               class="form-control-custom"
+                               placeholder="Type new project code (e.g. D123X)"
+                               style="display: none; margin-top: 6px;" />
+
+                        <input type="hidden"
+                               asp-for="ProjectCode"
+                               id="projectFinalValue" />
+
+                        <span asp-validation-for="ProjectCode"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <!-- PR Number -->
+                    <div class="form-group">
+                        <label>Purchase Request (PR) No.</label>
+                        <input asp-for="PrNumber" class="form-control-custom" placeholder="e.g. PR20260701" />
+                        <span asp-validation-for="PrNumber" class="text-danger small"></span>
+                    </div>
+
+                    <!-- PO STATUS -->
+                    <div class="form-group">
+                        <label>PO Status</label>
+                        <select id="poStatusDropdown" class="form-control-custom">
+                            <option value="">-- Select PO Status --</option>
+                            @if (Model.PoStatuses != null && Model.PoStatuses.Any())
+                            {
+                                foreach (var status in Model.PoStatuses)
+                                {
+                                    <option value="@status.StatusName">@status.StatusName</option>
+                                }
+                            }
+                            <option value="__NEW__">➕ Enter New Status...</option>
+                        </select>
+                        <input type="text" id="poStatusNewInput" class="form-control-custom"
+                               placeholder="Type new PO status"
+                               style="display: none; margin-top: 6px;" />
+                        <input type="hidden" asp-for="PoStatus" id="poStatusFinalValue" />
+                        <span asp-validation-for="PoStatus" class="text-danger small"></span>
+                    </div>
+
+                    <!-- ORIGIN -->
+                    <div class="form-group">
+                        <label>Purchase Origin Region</label>
+                        <select id="originDropdown" class="form-control-custom">
+                            <option value="">-- Select Origin --</option>
+                            @if (Model.Origins != null && Model.Origins.Any())
+                            {
+                                foreach (var origin in Model.Origins)
+                                {
+                                    <option value="@origin.OriginName"
+                                            data-tax="@origin.TaxPercent"
+                                            data-currency="@origin.CurrencySymbol">
+                                        @origin.OriginName
+                                    </option>
+                                }
+                            }
+                            <option value="__NEW__">➕ Enter New Origin...</option>
+                        </select>
+                        <input type="text" id="originNewInput" class="form-control-custom"
+                               placeholder="Type new origin (e.g. Vietnam Purchase_VN)"
+                               style="display: none; margin-top: 6px;" />
+                        <input type="hidden" asp-for="PurchaseOriginRegion" id="originFinalValue" />
+                        <span asp-validation-for="PurchaseOriginRegion" class="text-danger small"></span>
+                    </div>
+
+                    <!-- BUYER -->
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-user"></i> Buyer Name</label>
+                        <select id="buyerDropdown" class="form-control-custom">
+                            <option value="">-- Select Existing Buyer --</option>
+                            @if (Model.Buyers != null && Model.Buyers.Any())
+                            {
+                                foreach (var buyer in Model.Buyers)
+                                {
+                                    <option value="@buyer.BuyerName">@buyer.BuyerName</option>
+                                }
+                            }
+                            <option value="__NEW__">➕ Enter New Buyer Name...</option>
+                        </select>
+                        <input type="text" id="buyerNewInput" class="form-control-custom"
+                               placeholder="Type new buyer name"
+                               style="display: none; margin-top: 6px;" />
+                        <input type="hidden" asp-for="BuyerName" id="buyerFinalValue" />
+                        <span asp-validation-for="BuyerName" class="text-danger small"></span>
+                    </div>
+
+                    <!-- VENDOR -->
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-building"></i> Vendor Name
+                        </label>
+
+                        <input type="text"
+                               asp-for="VendorName"
+                               class="form-control-custom"
+                               placeholder="Enter vendor name" />
+
+                        <span asp-validation-for="VendorName"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <!-- Target Spare / Test Item Asset -->
+                    <div class="form-group">
+                        <label for="AssetTarget">
+                            <i class="fa-solid fa-microchip"></i>
+                            Spare Item
+                        </label>
+
+                        <select asp-for="AssetTarget"
+                                id="AssetTarget"
+                                class="form-control-custom"
+                                required>
+                            <option value="">-- Select Spare Item --</option>
+
+                            @if (ViewBag.AssetTargets != null)
+                            {
+                                foreach (string description in ViewBag.AssetTargets)
+                                {
+                                    <option value="@description">@description</option>
+                                }
+                            }
+                        </select>
+
+                        <span asp-validation-for="AssetTarget"
+                              class="text-danger small"></span>
+                    </div>
+
+
+                    <!-- Quantity -->
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input asp-for="Quantity"
+                               type="number"
+                               min="1"
+                               value=""
+                               class="form-control-custom"
+                               placeholder="e.g. 5" />
+                        <span asp-validation-for="Quantity"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <!-- Unit Price -->
+                    <div class="form-group">
+                        <label>Unit Price</label>
+                        <input asp-for="UnitPrice"
+                               type="number"
+                               min="0"
+                               step="0.01"
+                               value=""
+                               class="form-control-custom"
+                               placeholder="Enter unit price..." />
+                        <span asp-validation-for="UnitPrice"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <!-- Tax Summary Box -->
+                    <div class="tax-summary-box">
+                        <div style="margin-bottom: 6px;">
+                            <span class="label" id="appliedTaxLabel">Applied Tax: -- Select Origin --</span>
+                        </div>
+                        <div style="margin-bottom: 4px;">
+                            <span class="label">Subtotal:</span>
+                            <span class="value" id="subtotalDisplay">0.00</span>
+                        </div>
+                        <div style="margin-bottom: 4px;">
+                            <span class="label">Tax Amount:</span>
+                            <span class="value" id="taxDisplay">0.00</span>
+                        </div>
+                        <div class="total-line">
+                            <span>Total Cost:</span>
+                            <span id="totalDisplay" style="float: right;">0.00</span>
+                        </div>
+                    </div>
+
+                    <input type="hidden" asp-for="TaxPercent" value="0" id="taxPercentInput" />
+
+                    <!-- Shipment Tracking -->
+                    <div class="form-group">
+                        <label>Shipment Tracking Number</label>
+                        <input asp-for="ShipmentTrackingNo" class="form-control-custom" placeholder="e.g. TRK-984251" />
+                    </div>
+
+                    <!-- Delivery Date -->
+                    <div class="form-group">
+                        <label>Estimated / Actual Delivery Date</label>
+                        <input asp-for="DeliveryDate" type="date" class="form-control-custom" />
+                    </div>
+
+                    <!-- SHIPMENT STATUS -->
+                    <div class="form-group">
+                        <label>Status of Shipment</label>
+                        <select id="shipmentStatusDropdown" class="form-control-custom">
+                            <option value="">-- Select Status --</option>
+                            @if (Model.ShipmentStatuses != null && Model.ShipmentStatuses.Any())
+                            {
+                                foreach (var shipStatus in Model.ShipmentStatuses)
+                                {
+                                    <option value="@shipStatus.StatusName">@shipStatus.StatusName</option>
+                                }
+                            }
+                            <option value="__NEW__">➕ Enter New Shipment Status...</option>
+                        </select>
+                        <input type="text" id="shipmentStatusNewInput" class="form-control-custom"
+                               placeholder="Type new shipment status"
+                               style="display: none; margin-top: 6px;" />
+                        <input type="hidden" asp-for="ShipmentStatus" id="shipmentStatusFinalValue" />
+                    </div>
+
+                    <!-- Remarks -->
+                    <div class="form-group">
+                        <label>Remarks / Requirement Notes</label>
+                        <input asp-for="Remarks" class="form-control-custom" placeholder="Tracking comments notes" />
+                    </div>
+
+                    <!-- Buttons -->
+                    <button type="submit" class="btn-log-prpo">Log Procurement Row</button>
+                    <button type="reset"
+                            class="btn-cancel-prpo"
+                            onclick="cancelEditMode()">
+                        Cancel Modification
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 @section Scripts {
@@ -526,7 +573,66 @@
         var PRPO_UPDATE_URL = '@Url.Action("Update", "PrPoTracker")';
         var PRPO_SAVE_URL = '@Url.Action("Save", "PrPoTracker")';
 
-        
+
+        function openAddModal() {
+            const modal = document.getElementById("prpoModal");
+            const form = document.getElementById("prpoForm");
+            if (!modal || !form) return;
+
+            // Always start a fresh Add operation.
+            form.reset();
+            form.action = PRPO_SAVE_URL;
+            document.getElementById("editRecordId").value = "";
+            document.getElementById("isEditMode").value = "false";
+
+            const submitButton = form.querySelector('button[type="submit"]');
+            if (submitButton) submitButton.textContent = "LOG PROCUREMENT ROW";
+
+            const cancelButton = form.querySelector('button[type="reset"]');
+            if (cancelButton) cancelButton.textContent = "CANCEL";
+
+            // Clear the special New inputs.
+            [
+                ["projectDropdown", "projectNewInput", "projectFinalValue"],
+                ["poStatusDropdown", "poStatusNewInput", "poStatusFinalValue"],
+                ["originDropdown", "originNewInput", "originFinalValue"],
+                ["buyerDropdown", "buyerNewInput", "buyerFinalValue"],
+                ["shipmentStatusDropdown", "shipmentStatusNewInput", "shipmentStatusFinalValue"]
+            ].forEach(function (x) {
+                const d = document.getElementById(x[0]);
+                const n = document.getElementById(x[1]);
+                const f = document.getElementById(x[2]);
+                if (d) d.value = "";
+                if (n) { n.value = ""; n.style.display = "none"; }
+                if (f) f.value = "";
+            });
+
+            resetTax();
+            document.getElementById("prpoModalTitle").textContent = "Add PR / PO Record";
+            document.getElementById("prpoModalSubtitle").textContent = "Enter procurement information";
+            document.getElementById("prpoModalIcon").className = "fa-solid fa-plus";
+
+            modal.classList.add("active");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.classList.add("prpo-modal-open");
+
+            setTimeout(function () {
+                const first = form.querySelector('select, input:not([type="hidden"])');
+                if (first) first.focus();
+            }, 120);
+        }
+
+        function closePrpoModal() {
+            const modal = document.getElementById("prpoModal");
+            if (!modal) return;
+            modal.classList.remove("active");
+            modal.setAttribute("aria-hidden", "true");
+            document.body.classList.remove("prpo-modal-open");
+        }
+
+        window.openAddModal = openAddModal;
+        window.closePrpoModal = closePrpoModal;
+
         function setupDropdownWithNew(dropdownId, newInputId, finalValueId, onChangeCallback) {
             var dropdown = document.getElementById(dropdownId);
             var newInput = document.getElementById(newInputId);
@@ -637,45 +743,244 @@
         }
 
 
+
         // =====================================================
-        // FILTERS
+        // PR PO PAGINATION
         // =====================================================
-        function applyFilters() {
-            var origin = document.getElementById('filterOrigin') ? document.getElementById('filterOrigin').value : 'All';
-            var buyer = document.getElementById('filterBuyer') ? document.getElementById('filterBuyer').value : 'All';
-            var month = document.getElementById('filterMonth') ? document.getElementById('filterMonth').value : 'All';
-            var status = document.getElementById('filterStatus') ? document.getElementById('filterStatus').value : 'All';
 
-            var rows = document.querySelectorAll('#prpoTableBody tr');
+        const PRPO_PAGE_SIZE = 10;
+        let prpoCurrentPage = 1;
 
-            rows.forEach(function (row) {
-                var rowOrigin = row.getAttribute('data-origin');
-                var rowBuyer = row.getAttribute('data-buyer');
-                var rowMonth = row.getAttribute('data-month');
-                var rowStatus = row.getAttribute('data-status');
 
-                var matchOrigin = origin === 'All' || rowOrigin === origin;
-                var matchBuyer = buyer === 'All' || rowBuyer === buyer;
-                var matchMonth = month === 'All' || rowMonth === month;
-                var matchStatus = status === 'All' || rowStatus === status;
+        // Get records based on selected filters
+        function getPrpoFilteredRows() {
 
-                row.style.display = (matchOrigin && matchBuyer && matchMonth && matchStatus) ? '' : 'none';
+            const origin = document.getElementById('filterOrigin')?.value || 'All';
+            const buyer = document.getElementById('filterBuyer')?.value || 'All';
+            const month = document.getElementById('filterMonth')?.value || 'All';
+            const status = document.getElementById('filterStatus')?.value || 'All';
+
+            const rows = Array.from(
+                document.querySelectorAll('#prpoTableBody tr')
+            );
+
+            return rows.filter(row => {
+
+                if (row.classList.contains('prpo-empty-row')) {
+                    return false;
+                }
+
+                const matchOrigin =
+                    origin === 'All' || row.dataset.origin === origin;
+
+                const matchBuyer =
+                    buyer === 'All' || row.dataset.buyer === buyer;
+
+                const matchMonth =
+                    month === 'All' || row.dataset.month === month;
+
+                const matchStatus =
+                    status === 'All' || row.dataset.status === status;
+
+                return matchOrigin && matchBuyer && matchMonth && matchStatus;
             });
         }
 
-        function resetFilters() {
-            var f1 = document.getElementById('filterOrigin');
-            var f2 = document.getElementById('filterBuyer');
-            var f3 = document.getElementById('filterMonth');
-            var f4 = document.getElementById('filterStatus');
 
-            if (f1) f1.value = 'All';
-            if (f2) f2.value = 'All';
-            if (f3) f3.value = 'All';
-            if (f4) f4.value = 'All';
+        // =====================================================
+        // DISPLAY 10 RECORDS PER PAGE
+        // =====================================================
 
-            applyFilters();
+        function renderPrpoTable() {
+
+            const allRows = Array.from(
+                document.querySelectorAll('#prpoTableBody tr')
+            );
+
+            const filteredRows = getPrpoFilteredRows();
+
+            const totalRecords = filteredRows.length;
+
+            const totalPages = Math.ceil(
+                totalRecords / PRPO_PAGE_SIZE
+            );
+
+            if (totalPages > 0 && prpoCurrentPage > totalPages) {
+                prpoCurrentPage = totalPages;
+            }
+
+            if (totalPages === 0) {
+                prpoCurrentPage = 1;
+            }
+
+            const startIndex =
+                (prpoCurrentPage - 1) * PRPO_PAGE_SIZE;
+
+            const endIndex = Math.min(
+                startIndex + PRPO_PAGE_SIZE,
+                totalRecords
+            );
+
+            // Hide all records
+            allRows.forEach(row => {
+                row.style.display = 'none';
+            });
+
+            // Display current page records and serial numbers
+            filteredRows.forEach((row, index) => {
+
+                const serialCell = row.querySelector('.prpo-serial-number');
+
+                if (index >= startIndex && index < endIndex) {
+
+                    row.style.display = '';
+
+                    if (serialCell) {
+                        serialCell.textContent = index + 1;
+                    }
+                }
+            });
+
+            renderPrpoPagination(totalPages);
         }
+
+
+        // =====================================================
+        // PAGINATION BUTTONS
+        // =====================================================
+
+        function renderPrpoPagination(totalPages) {
+
+            const container = document.getElementById('prpoPagination');
+
+            if (!container) return;
+
+            container.innerHTML = '';
+
+            if (totalPages <= 1) return;
+
+            function addButton(label, page, active = false, disabled = false) {
+
+                const button = document.createElement('button');
+
+                button.type = 'button';
+                button.textContent = label;
+
+                button.className = 'prpo-page-btn';
+
+                if (active) button.classList.add('active');
+                if (disabled) button.classList.add('disabled');
+
+                button.disabled = disabled;
+
+                if (!disabled) {
+
+                    button.addEventListener('click', function () {
+
+                        prpoCurrentPage = page;
+
+                        renderPrpoTable();
+
+                    });
+                }
+
+                container.appendChild(button);
+            }
+
+            // BACK
+            addButton('‹ Back', prpoCurrentPage - 1, false,
+                prpoCurrentPage === 1);
+
+            // PAGE NUMBERS
+            let pages = [];
+
+            if (totalPages <= 5) {
+
+                for (let i = 1; i <= totalPages; i++) {
+                    pages.push(i);
+                }
+
+            } else {
+
+                pages.push(1);
+
+                if (prpoCurrentPage > 3) {
+                    pages.push('...');
+                }
+
+                for (
+                    let i = Math.max(2, prpoCurrentPage - 1);
+                    i <= Math.min(totalPages - 1, prpoCurrentPage + 1);
+                    i++
+                ) {
+                    pages.push(i);
+                }
+
+                if (prpoCurrentPage < totalPages - 2) {
+                    pages.push('...');
+                }
+
+                pages.push(totalPages);
+            }
+
+            pages.forEach(page => {
+
+                if (page === '...') {
+
+                    const dots = document.createElement('span');
+                    dots.className = 'prpo-page-dots';
+                    dots.textContent = '...';
+
+                    container.appendChild(dots);
+
+                } else {
+
+                    addButton(page, page, page === prpoCurrentPage);
+
+                }
+            });
+
+            // NEXT
+            addButton('Next ›', prpoCurrentPage + 1, false,
+                prpoCurrentPage === totalPages);
+        }
+
+
+        // =====================================================
+        // FILTERS
+        // =====================================================
+
+        function applyFilters() {
+
+            prpoCurrentPage = 1;
+
+            renderPrpoTable();
+        }
+
+
+        function resetFilters() {
+
+            const filterIds = [
+                'filterOrigin',
+                'filterBuyer',
+                'filterMonth',
+                'filterStatus'
+            ];
+
+            filterIds.forEach(id => {
+
+                const element = document.getElementById(id);
+
+                if (element) {
+                    element.value = 'All';
+                }
+            });
+
+            prpoCurrentPage = 1;
+
+            renderPrpoTable();
+        }
+
 
 
         async function editRecord(id) {
@@ -799,7 +1104,16 @@
                     cancelButton.textContent = "CANCEL MODIFICATION";
                 }
 
-                form.scrollIntoView({ behavior: "smooth", block: "start" });
+                document.getElementById("prpoModalTitle").textContent = "Edit PR / PO Record";
+                document.getElementById("prpoModalSubtitle").textContent = "Update procurement information";
+                document.getElementById("prpoModalIcon").className = "fa-solid fa-pen";
+
+                const modal = document.getElementById("prpoModal");
+                if (modal) {
+                    modal.classList.add("active");
+                    modal.setAttribute("aria-hidden", "false");
+                    document.body.classList.add("prpo-modal-open");
+                }
 
             } catch (error) {
                 console.error("Edit record error:", error);
@@ -859,10 +1173,31 @@
             // Reset the tax display after the form reset completes.
             setTimeout(function () {
                 resetTax();
+                closePrpoModal();
             }, 0);
         }
 
         window.cancelEditMode = cancelEditMode;
+
+
+        // =====================================================
+        // MODAL CLOSE BEHAVIOUR
+        // =====================================================
+        document.addEventListener('click', function (event) {
+            const modal = document.getElementById('prpoModal');
+            if (modal && event.target === modal) {
+                closePrpoModal();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                const modal = document.getElementById('prpoModal');
+                if (modal && modal.classList.contains('active')) {
+                    closePrpoModal();
+                }
+            }
+        });
 
         // =====================================================
         // DELETE RECORD
@@ -954,6 +1289,39 @@
         window.resetFilters = resetFilters;
         window.calculateTax = calculateTax;
         window.resetTax = resetTax;
+
+                // =====================================================
+        // INITIALIZE PR PO TABLE AND PAGINATION
+        // =====================================================
+
+        function initializePrpoPagination() {
+
+            console.log("Initializing PR PO pagination...");
+
+            const tableBody = document.getElementById("prpoTableBody");
+
+            if (!tableBody) {
+                console.error("PR PO table body not found.");
+                return;
+            }
+
+            renderPrpoTable();
+        }
+
+        // Ensure pagination works whether the DOM is loaded or not
+        if (document.readyState === "loading") {
+
+            document.addEventListener(
+                "DOMContentLoaded",
+                initializePrpoPagination,
+                { once: true }
+            );
+
+        } else {
+
+            initializePrpoPagination();
+
+        }
 
 
 
@@ -1071,7 +1439,7 @@
                     displayedMonth = 0;
                     displayedYear++;
                 }
-
+                    
                 renderCalendar();
             });
 

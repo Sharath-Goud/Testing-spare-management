@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using TestingSpareManagement.Models;
 
@@ -14,13 +15,12 @@ namespace TestingSpareManagement.ViewModels
 
         public IFormFile? PhotoFile { get; set; }
 
+        // Pagination
         public int CurrentPage { get; set; } = 1;
 
-        public int PageSize { get; set; } = 25;
+        public int PageSize { get; set; } = 15;
 
         public int TotalRecords { get; set; }
-
-        public List<SelectListItem> Projects { get; set; } = new();
 
         public int TotalPages
         {
@@ -57,5 +57,7 @@ namespace TestingSpareManagement.ViewModels
                     TotalRecords);
             }
         }
+
+        public List<SelectListItem> Projects { get; set; } = new();
     }
 }

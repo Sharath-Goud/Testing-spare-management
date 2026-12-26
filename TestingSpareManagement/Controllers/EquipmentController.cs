@@ -27,21 +27,44 @@ namespace TestingSpareManagement.Controllers
 
 
         [HttpGet]
-        public async Task<IActionResult> Index(int pageNumber = 1, int pageSize = 25)
+        public async Task<IActionResult> Index(int pageNumber = 1)
         {
-            if (pageNumber < 1) pageNumber = 1;
+            if (pageNumber < 1)
+                pageNumber = 1;
 
-            int[] allowedPageSizes = { 10, 25, 50, 100 };
-            if (!allowedPageSizes.Contains(pageSize)) pageSize = 25;
+            const int pageSize = 10;
 
             var model = new EquipmentConsumableViewModel
             {
                 ProjectCode = "A246f"
             };
 
-            var (records, totalRecords) = await GetEquipments(pageNumber, pageSize);
+            var (records, totalRecords) =
+                await GetEquipments(pageNumber, pageSize);
+
+            int totalPages = (int)Math.Ceiling(
+                totalRecords / (double)pageSize);
+
+            // Prevent invalid page numbers
+            if (totalPages > 0 && pageNumber > totalPages)
+            {
+                pageNumber = totalPages;
+
+                (records, totalRecords) =
+                    await GetEquipments(pageNumber, pageSize);
+
+                totalPages = (int)Math.Ceiling(
+                    totalRecords / (double)pageSize);
+            }
+
             model.Equipments = records;
             model.TestingStations = await GetTestingStations();
+
+            model.CurrentPage = pageNumber;
+            model.PageSize = pageSize;
+            model.TotalRecords = totalRecords;
+            model.TotalPages = totalPages;
+
             return View(model);
         }
 

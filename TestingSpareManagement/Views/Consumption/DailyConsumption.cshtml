@@ -9,230 +9,27 @@
       href="~/css/daily-consumption.css"
       asp-append-version="true" />
 
+
 <div class="consumption-page-wrapper">
 
-    <!-- LEFT PANEL -->
-    <div class="entry-panel">
-        <h5><i class="fa-solid fa-plus-circle"></i> Add / Modify Usage Entry</h5>
-
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div class="alert alert-success" style="font-size: 0.8rem; padding: 8px;">
-                ✅ @TempData["SuccessMessage"]
-            </div>
-        }
-        @if (TempData["ErrorMessage"] != null)
-        {
-            <div class="alert alert-danger" style="font-size: 0.8rem; padding: 8px;">
-                ❌ @TempData["ErrorMessage"]
-            </div>
-        }
-
-        <form asp-controller="Consumption" asp-action="LogUsage" method="post" id="usageForm">
-            @Html.AntiForgeryToken()
-            <input type="hidden" asp-for="Id" id="editId" />
-
-            <!-- Interactive Calendar -->
-            <div class="form-group">
-                <label><i class="fa-solid fa-calendar-days"></i> Select Consumption Date</label>
-                <div class="calendar-widget">
-                    <div class="cal-header">
-                        <button type="button" onclick="changeCalendarMonth(-1)">◀ Prev</button>
-                        <span id="calTitle">@Model.SelectedDate.ToString("MMMM yyyy")</span>
-                        <button type="button" onclick="changeCalendarMonth(1)">Next ▶</button>
-                    </div>
-                    <div class="cal-grid" id="calCells"></div>
-                </div>
-                <input asp-for="SelectedDate" type="date" id="selectedDateInput" class="form-control-custom" style="margin-top: 8px;" />
-            </div>
-
-            <!-- Working Shift -->
-            <div class="form-group">
-                <label><i class="fa-solid fa-clock"></i> Working Shift</label>
-                <select asp-for="WorkingShift" class="form-control-custom">
-                    <option value="Shift-A (Day Shift)">Shift A </option>
-                    <option value="Shift-B (Night Shift)">Shift B </option>
-                </select>
-            </div>
-
-
-            <div class="form-group">
-                <label>
-                    <i class="fa-solid fa-folder"></i>
-                    Project
-                </label>
-
-                <select asp-for="ProjectCode" class="form-control-custom">
-                    <option value="">-- Select Project --</option>
-
-                    @foreach (var proj in Model.ProjectCodes)
-                    {
-                        <option value="@proj">@proj</option>
-                    }
-                </select>
-
-                <span asp-validation-for="ProjectCode"
-                      class="text-danger small"></span>
-            </div>
-
-
-
-            <div class="form-group spare-item-group">
-                <label for="SpareDetails">
-                    <i class="fa-solid fa-microchip"></i>
-                    Spare Item
-                </label>
-
-                <select asp-for="SpareDetails"
-                        id="SpareDetails"
-                        class="form-control-custom"
-                        required>
-
-                    <option value="">-- Select Spare Item --</option>
-
-                    @if (ViewBag.AssetTargets != null)
-                    {
-                        foreach (string item in ViewBag.AssetTargets)
-                        {
-                            <option value="@item">@item</option>
-                        }
-                    }
-                </select>
-
-                <span asp-validation-for="SpareDetails"
-                      class="text-danger small"></span>
-            </div>
-
-            <!-- Brand -->
-            <div class="form-group">
-                <label for="Brand">
-                    <i class="fa-solid fa-tag"></i>
-                    Brand
-                </label>
-
-                <input asp-for="Brand"
-                       id="Brand"
-                       type="text"
-                       class="form-control-custom"
-                       placeholder="Enter Brand"
-                       maxlength="100" />
-
-                <span asp-validation-for="Brand"
-                      class="text-danger small"></span>
-            </div>
-
-            <!-- Part Number -->
-            <div class="form-group">
-                <label for="PartNumber">
-                    <i class="fa-solid fa-barcode"></i>
-                    Part Number
-                </label>
-
-                <input asp-for="PartNumber"
-                       id="PartNumber"
-                       type="text"
-                       class="form-control-custom"
-                       placeholder="Enter Part Number"
-                       maxlength="100" />
-
-                <span asp-validation-for="PartNumber"
-                      class="text-danger small"></span>
-            </div>
-
-            <!-- Equipment Station from TestingStation table -->
-            <div class="form-group">
-                <label for="EquipmentStation">Testing Station</label>
-
-                <select asp-for="EquipmentStation"
-                        asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(Model.EquipmentStations))"
-                        class="form-control-custom">
-
-                    <option value="">-- Select Station --</option>
-
-                </select>
-
-                <span asp-validation-for="EquipmentStation"
-                      class="text-danger">
-                </span>
-            </div>
-
-            <!-- Quantity Used -->
-            <div class="form-group">
-                <label>Quantity Used (Pieces)</label>
-                <input asp-for="QuantityUsed" type="number" class="form-control-custom" placeholder="e.g. 5" min="1" value="" />
-                <span asp-validation-for="QuantityUsed" class="text-danger small"></span>
-            </div>
-
-            <!-- Line Target from DB -->
-            <div class="form-group">
-                <label>Allocated Line Target</label>
-                <select asp-for="LineTarget" class="form-control-custom">
-                    @foreach (var line in Model.LineTargets)
-                    {
-                        <option value="@line">@line</option>
-                    }
-                </select>
-            </div>
-
-
-
-            <!-- DRI Engineer Selection -->
-            <div class="form-group dri-engineer-group">
-                <label for="driSelect">
-                    <i class="fa-solid fa-user-tie"></i>
-                    DRI Engineer Selection
-                </label>
-
-                <select asp-for="DriEngineer"
-                        class="form-control-custom dri-engineer-select"
-                        id="driSelect">
-
-                    <option value="">
-                        -- Select DRI Engineer --
-                    </option>
-
-                    @if (Model.DriEngineers != null && Model.DriEngineers.Any())
-                    {
-                        foreach (var dri in Model.DriEngineers)
-                        {
-                            <option value="@dri.EmployeeId - @dri.FullName">
-                                @dri.EmployeeId - @dri.FullName
-                            </option>
-                        }
-                    }
-                    else
-                    {
-                        <option value="" disabled>
-                            No active DRI engineers found
-                        </option>
-                    }
-
-                </select>
-
-                <span asp-validation-for="DriEngineer"
-                      class="text-danger small"></span>
-            </div>
-
-
-            <!-- Buttons -->
-            <button type="submit" class="btn-log-usage" id="submitBtn">
-                Log Usage Row & Report to Admin
-            </button>
-            <button type="button" class="btn-cancel" id="cancelBtn" style="display:none;" onclick="resetForm()">
-                Cancel Modification
-            </button>
-        </form>
-    </div>
-
-    <!-- RIGHT PANEL: HISTORY LOGS -->
+    <!-- FULL WIDTH HISTORY PANEL -->
     <div class="history-panel">
+
         <div class="history-header">
-            <h5><i class="fa-solid fa-list-check"></i> Daily Consumption Tracking History Logs</h5>
+
+            <h5>
+                <i class="fa-solid fa-list-check"></i>
+                Daily Consumption Tracking History Logs
+            </h5>
 
             <div class="header-actions">
-                <!-- Date filter with actual dates -->
-                <select class="form-select form-select-sm" id="dateFilter" onchange="applyDateFilter()">
+
+                <select class="form-select form-select-sm"
+                        id="dateFilter"
+                        onchange="applyDateFilter()">
+
                     <option value="">All Dates (Complete History)</option>
+
                     @foreach (var dt in Model.AvailableDates)
                     {
                         if (Model.FilterDate == dt)
@@ -247,21 +44,57 @@
                 </select>
 
                 <a href="@Url.Action("ExportExcel", "Consumption", new { filterDate = Model.FilterDate })"
-                   class="btn-export excel" style="text-decoration: none;">
-                    <i class="fa-solid fa-file-excel"></i> Export Excel
+                   class="btn-export excel"
+                   style="text-decoration:none;">
+
+                    <i class="fa-solid fa-file-excel"></i>
+                    Export Excel
                 </a>
 
                 <a href="@Url.Action("ExportPdf", "Consumption", new { filterDate = Model.FilterDate })"
-                   class="btn-export pdf" style="text-decoration: none;">
-                    <i class="fa-solid fa-file-pdf"></i> Export PDF
+                   class="btn-export pdf"
+                   style="text-decoration:none;">
+
+                    <i class="fa-solid fa-file-pdf"></i>
+                    Export PDF
                 </a>
+
+                <!-- ADD ITEM BUTTON -->
+                <button type="button"
+                        class="btn-add-consumption"
+                        onclick="openAddConsumptionModal()">
+
+                    <i class="fa-solid fa-plus"></i>
+                    Add Item
+                </button>
+
             </div>
         </div>
 
+        <!-- SUCCESS MESSAGE -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <!-- ERROR MESSAGE -->
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <!-- HISTORY TABLE -->
         <div class="table-container">
+
             <table class="history-table" id="consumptionTable">
+
                 <thead>
                     <tr>
+                        <th style="width:55px; text-align:center;">S.NO</th>
                         <th>DATE</th>
                         <th>SPARE ITEM</th>
                         <th>BRAND</th>
@@ -276,93 +109,601 @@
                         <th>ACTIONS</th>
                     </tr>
                 </thead>
+
                 <tbody>
+
                     @if (Model.Consumptions != null && Model.Consumptions.Any())
                     {
+                        int serialNumber =
+                            ((Model.CurrentPage - 1) * Model.PageSize) + 1;
                         foreach (var item in Model.Consumptions)
                         {
                             <tr data-id="@item.Id">
-                                <td>@item.ConsumptionDate.ToString("yyyy-MM-dd")</td>
-                                <td class="asset-key-cell">
-                                    @item.SpareDetails
-                                </td>
-                                <td>
-                                    @item.Brand
+
+                                <td style="text-align:center; font-weight:700; color:#6540a5;">
+                                    @serialNumber
                                 </td>
 
                                 <td>
-                                    @item.PartNumber
+                                    @item.ConsumptionDate.ToString("yyyy-MM-dd")
                                 </td>
-                                <td><span class="badge badge-shift">@item.WorkingShift</span></td>
-                                <td style="color:#7e22ce; font-weight:bold;">@item.ProjectCode</td>
+
+                                <td class="asset-key-cell">
+                                    @item.SpareDetails
+                                </td>
+
+                                <td>@item.Brand</td>
+
+                                <td>@item.PartNumber</td>
+
+                                <td>
+                                    <span class="badge badge-shift">
+                                        @item.WorkingShift
+                                    </span>
+                                </td>
+
+                                <td style="color:#7e22ce;font-weight:bold;">
+                                    @item.ProjectCode
+                                </td>
+
                                 <td>@item.EquipmentStation</td>
-                                <td><strong>@item.QuantityUsed</strong></td>
+
+                                <td>
+                                    <strong>@item.QuantityUsed</strong>
+                                </td>
+
                                 <td>@item.LineTarget</td>
+
                                 <td class="dri-name-cell">
                                     @item.DriEngineer
-                                </td>   
+                                </td>
+
                                 <td>
                                     @if (item.TotalCostINR.HasValue)
                                     {
-                                        <span style="color: #dc2626; font-weight: 700;">
+                                        <span style="color:#dc2626;font-weight:700;">
                                             ₹@item.TotalCostINR.Value.ToString("N2")
                                         </span>
+
                                         <br />
-                                        <span style="color: #d97706; font-size: 0.85em;">
+
+                                        <span style="color:#d97706;font-size:0.85em;">
                                             ¥@((item.TotalCostINR.Value * INR_TO_RMB).ToString("N2"))
                                         </span>
                                     }
                                     else
                                     {
-                                        <span style="color: #999;">-</span>
+                                        <span style="color:#999;">-</span>
                                     }
                                 </td>
+
                                 <td class="actions-cell">
+
                                     <div class="actions-buttons">
-                                        <button type="button" class="btn-matrix-edit"
+
+                                        <button type="button"
+                                                class="btn-matrix-edit"
                                                 onclick="editConsumption(@item.Id)">
-                                            <i class="fa-solid fa-pen"></i> Edit
+
+                                            <i class="fa-solid fa-pen"></i>
+                                            Edit
                                         </button>
 
-                                        <button type="button" class="btn-matrix-del"
+                                        <button type="button"
+                                                class="btn-matrix-del"
                                                 onclick="deleteConsumption(@item.Id)">
-                                            <i class="fa-solid fa-trash"></i> Del
+
+                                            <i class="fa-solid fa-trash"></i>
+                                            Del
                                         </button>
+
                                     </div>
 
                                 </td>
+
                             </tr>
+                            serialNumber++;
                         }
                     }
                     else
                     {
                         <tr>
-                            <td colspan="10">
+                            <td colspan="13">
+
                                 <div class="empty-state">
                                     <i class="fa-solid fa-inbox"></i>
                                     No consumption entries found.
                                 </div>
+
                             </td>
                         </tr>
                     }
+
                 </tbody>
+
             </table>
+
         </div>
 
-        <!-- Pagination -->
-        @if (Model.TotalPages > 1)
+       
+<!-- COMPACT PAGINATION -->
+@if (Model.TotalPages > 1)
+{
+    var pagesToShow = new List<int>();
+
+    if (Model.TotalPages <= 5)
+    {
+        for (int i = 1; i <= Model.TotalPages; i++)
         {
-            <div class="pagination-wrapper">
-                @for (int i = 1; i <= Model.TotalPages; i++)
-                {
-                    <a href="@Url.Action("DailyConsumption", new { pageNumber = i, pageSize = Model.PageSize, filterDate = Model.FilterDate })"
-                       class="page-btn @(i == Model.CurrentPage ? "active" : "")">@i</a>
-                }
-            </div>
+            pagesToShow.Add(i);
         }
+    }
+    else
+    {
+        pagesToShow.Add(1);
+
+        int startPage = Math.Max(2, Model.CurrentPage - 1);
+        int endPage = Math.Min(Model.TotalPages - 1, Model.CurrentPage + 1);
+
+        for (int i = startPage; i <= endPage; i++)
+        {
+            if (!pagesToShow.Contains(i))
+            {
+                pagesToShow.Add(i);
+            }
+        }
+
+        if (!pagesToShow.Contains(Model.TotalPages))
+        {
+            pagesToShow.Add(Model.TotalPages);
+        }
+    }
+
+    <div class="pagination-wrapper">
+
+        <!-- BACK BUTTON -->
+        @if (Model.CurrentPage > 1)
+        {
+            <a href="@Url.Action("DailyConsumption", new {
+                pageNumber = Model.CurrentPage - 1,
+                pageSize = Model.PageSize,
+                filterDate = Model.FilterDate
+            })" class="pagination-nav">
+                <i class="fa-solid fa-chevron-left"></i>
+                Back
+            </a>
+        }
+        else
+        {
+            <span class="pagination-nav disabled">
+                <i class="fa-solid fa-chevron-left"></i>
+                Back
+            </span>
+        }
+
+        <!-- PAGE NUMBERS -->
+        @{
+            int previousPage = 0;
+        }
+
+        
+        @foreach (var pageNumberItem in pagesToShow)
+        {
+            if (previousPage > 0 && pageNumberItem - previousPage > 1)
+            {
+                <span class="pagination-dots">...</span>
+            }
+
+            <a href="@Url.Action("DailyConsumption", new {
+                pageNumber = pageNumberItem,
+                pageSize = Model.PageSize,
+                filterDate = Model.FilterDate
+            })"
+               class="page-btn @(pageNumberItem == Model.CurrentPage ? "active" : "")">
+
+                @pageNumberItem
+
+            </a>
+
+            previousPage = pageNumberItem;
+        }
+
+
+        <!-- NEXT BUTTON -->
+        @if (Model.CurrentPage < Model.TotalPages)
+        {
+            <a href="@Url.Action("DailyConsumption", new {
+                pageNumber = Model.CurrentPage + 1,
+                pageSize = Model.PageSize,
+                filterDate = Model.FilterDate
+            })" class="pagination-nav">
+                Next
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+        }
+        else
+        {
+            <span class="pagination-nav disabled">
+                Next
+                <i class="fa-solid fa-chevron-right"></i>
+            </span>
+        }
+
+    </div>
+}
+
+
     </div>
 
 </div>
+
+
+<!-- ===================================================== -->
+<!-- DAILY CONSUMPTION ADD / EDIT MODAL                    -->
+<!-- ===================================================== -->
+
+<div class="consumption-modal-overlay"
+     id="consumptionModal"
+     aria-hidden="true">
+
+    <div class="consumption-modal-dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="consumptionModalTitle">
+
+        <!-- MODAL HEADER -->
+        <div class="consumption-modal-header">
+
+            <div class="modal-heading">
+
+                <div class="modal-heading-icon">
+                    <i class="fa-solid fa-plus"></i>
+                </div>
+
+                <div>
+                    <h4 id="consumptionModalTitle">
+                        Add Daily Consumption
+                    </h4>
+
+                    <small>Enter consumption information</small>
+                </div>
+
+            </div>
+
+            <button type="button"
+                    class="modal-close-btn"
+                    onclick="closeConsumptionModal()"
+                    aria-label="Close">
+
+                <i class="fa-solid fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+
+        <!-- MODAL BODY -->
+        <div class="consumption-modal-body">
+
+            <form asp-controller="Consumption"
+                  asp-action="LogUsage"
+                  method="post"
+                  id="usageForm"
+                  class="consumption-form-grid">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="Id" id="editId" />
+
+
+                <!-- CONSUMPTION DATE -->
+                <div class="form-group">
+
+                    <label>
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Select Consumption Date
+                    </label>
+
+                    @* <div class="calendar-widget">
+
+                        <div class="cal-header">
+
+                            <button type="button"
+                                    onclick="changeCalendarMonth(-1)">
+                                ◀ Prev
+                            </button>
+
+                            <span id="calTitle">
+                                @Model.SelectedDate.ToString("MMMM yyyy")
+                            </span>
+
+                            <button type="button"
+                                    onclick="changeCalendarMonth(1)">
+                                Next ▶
+                            </button>
+
+                        </div>
+
+                        <div class="cal-grid" id="calCells"></div>
+
+                    </div> *@
+
+                    <input asp-for="SelectedDate"
+                           type="date"
+                           id="selectedDateInput"
+                           class="form-control-custom"
+                           style="margin-top:8px;" />
+
+                    <span asp-validation-for="SelectedDate"
+                          class="text-danger small"></span>
+
+                </div>
+
+
+                <!-- WORKING SHIFT -->
+                <div class="form-group">
+
+                    <label>
+                        <i class="fa-solid fa-clock"></i>
+                        Working Shift
+                    </label>
+
+                    <select asp-for="WorkingShift"
+                            class="form-control-custom">
+
+                        <option value="Shift-A (Day Shift)">
+                            Shift A
+                        </option>
+
+                        <option value="Shift-B (Night Shift)">
+                            Shift B
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="WorkingShift"
+                          class="text-danger small"></span>
+
+                </div>
+
+
+                <!-- PROJECT -->
+                <div class="form-group">
+
+                    <label>
+                        <i class="fa-solid fa-folder"></i>
+                        Project
+                    </label>
+
+                    <select asp-for="ProjectCode"
+                            class="form-control-custom">
+
+                        <option value="">-- Select Project --</option>
+
+                        @foreach (var proj in Model.ProjectCodes)
+                        {
+                            <option value="@proj">@proj</option>
+                        }
+
+                    </select>
+
+                    <span asp-validation-for="ProjectCode"
+                          class="text-danger small"></span>
+
+                </div>
+
+
+                <!-- SPARE ITEM -->
+                <div class="form-group spare-item-group">
+
+                    <label for="SpareDetails">
+                        <i class="fa-solid fa-microchip"></i>
+                        Spare Item
+                    </label>
+
+                    <select asp-for="SpareDetails"
+                            id="SpareDetails"
+                            class="form-control-custom"
+                            required>
+
+                        <option value="">-- Select Spare Item --</option>
+
+                        @if (ViewBag.AssetTargets != null)
+                        {
+                            foreach (string item in ViewBag.AssetTargets)
+                            {
+                                <option value="@item">@item</option>
+                            }
+                        }
+
+                    </select>
+
+                    <span asp-validation-for="SpareDetails"
+                          class="text-danger small"></span>
+
+                </div>
+
+
+                <!-- BRAND -->
+                <div class="form-group">
+
+                    <label for="Brand">
+                        <i class="fa-solid fa-tag"></i>
+                        Brand
+                    </label>
+
+                    <input asp-for="Brand"
+                           id="Brand"
+                           type="text"
+                           class="form-control-custom"
+                           placeholder="Enter Brand"
+                           maxlength="100" />
+
+                    <span asp-validation-for="Brand"
+                          class="text-danger small"></span>
+
+                </div>
+
+
+                <!-- PART NUMBER -->
+                <div class="form-group">
+
+                    <label for="PartNumber">
+                        <i class="fa-solid fa-barcode"></i>
+                        Part Number
+                    </label>
+
+                    <input asp-for="PartNumber"
+                           id="PartNumber"
+                           type="text"
+                           class="form-control-custom"
+                           placeholder="Enter Part Number"
+                           maxlength="100" />
+
+                    <span asp-validation-for="PartNumber"
+                          class="text-danger small"></span>
+
+                </div>
+
+
+                <!-- TESTING STATION -->
+                <div class="form-group">
+
+                    <label for="EquipmentStation">
+                        <i class="fa-solid fa-industry"></i>
+                        Testing Station
+                    </label>
+
+                    <select asp-for="EquipmentStation"
+                            asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(Model.EquipmentStations))"
+                            class="form-control-custom">
+
+                        <option value="">-- Select Station --</option>
+
+                    </select>
+
+                    <span asp-validation-for="EquipmentStation"
+                          class="text-danger small"></span>
+
+                </div>
+
+
+                <!-- QUANTITY -->
+                <div class="form-group">
+
+                    <label>
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                        Quantity Used (Pieces)
+                    </label>
+
+                    <input asp-for="QuantityUsed"
+                           type="number"
+                           class="form-control-custom"
+                           placeholder="e.g. 5"
+                           min="1"
+                           value="" />
+
+                    <span asp-validation-for="QuantityUsed"
+                          class="text-danger small"></span>
+
+                </div>
+
+
+                <!-- LINE TARGET -->
+                <div class="form-group">
+
+                    <label>
+                        <i class="fa-solid fa-diagram-project"></i>
+                        Allocated Line Target
+                    </label>
+
+                    <select asp-for="LineTarget"
+                            class="form-control-custom">
+
+                        @foreach (var line in Model.LineTargets)
+                        {
+                            <option value="@line">@line</option>
+                        }
+
+                    </select>
+
+                    <span asp-validation-for="LineTarget"
+                          class="text-danger small"></span>
+
+                </div>
+
+
+                <!-- DRI ENGINEER -->
+                <div class="form-group">
+
+                    <label for="driSelect">
+                        <i class="fa-solid fa-user-tie"></i>
+                        DRI Engineer Selection
+                    </label>
+
+                    <select asp-for="DriEngineer"
+                            class="form-control-custom"
+                            id="driSelect">
+
+                        <option value="">
+                            -- Select DRI Engineer --
+                        </option>
+
+                        @if (Model.DriEngineers != null &&
+                             Model.DriEngineers.Any())
+                        {
+                            foreach (var dri in Model.DriEngineers)
+                            {
+                                <option value="@dri.EmployeeId - @dri.FullName">
+                                    @dri.EmployeeId - @dri.FullName
+                                </option>
+                            }
+                        }
+                        else
+                        {
+                            <option value="" disabled>
+                                No active DRI engineers found
+                            </option>
+                        }
+
+                    </select>
+
+                    <span asp-validation-for="DriEngineer"
+                          class="text-danger small"></span>
+
+                </div>
+
+
+                <!-- MODAL FOOTER BUTTONS -->
+                <div class="consumption-modal-footer">
+
+                    <button type="button"
+                            class="btn-cancel"
+                            id="cancelBtn"
+                            onclick="resetForm()">
+
+                        <i class="fa-solid fa-xmark"></i>
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="btn-log-usage"
+                            id="submitBtn">
+
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Save Consumption
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
@@ -370,105 +711,225 @@
     <script>
         let calYear = @Model.SelectedDate.Year;
         let calMonth = @Model.SelectedDate.Month - 1;
-
-        function renderCalendar() {
-            const monthNames = ["January", "February", "March", "April", "May", "June",
-                "July", "August", "September", "October", "November", "December"];
-            document.getElementById('calTitle').innerText = monthNames[calMonth] + ' ' + calYear;
-
-            const firstDay = new Date(calYear, calMonth, 1).getDay();
-            const totalDays = new Date(calYear, calMonth + 1, 0).getDate();
-            const selectedDate = document.getElementById('selectedDateInput').value;
-
-            let html = '';
-            html += '<div class="cal-day-name">S</div><div class="cal-day-name">M</div>';
-            html += '<div class="cal-day-name">T</div><div class="cal-day-name">W</div>';
-            html += '<div class="cal-day-name">T</div><div class="cal-day-name">F</div>';
-            html += '<div class="cal-day-name">S</div>';
-
-            for (let i = 0; i < firstDay; i++) {
-                html += '<div class="cal-cell empty"></div>';
-            }
-
-            for (let day = 1; day <= totalDays; day++) {
-                const mm = String(calMonth + 1).padStart(2, '0');
-                const dd = String(day).padStart(2, '0');
-                const dateStr = calYear + '-' + mm + '-' + dd;
-                const isSelected = dateStr === selectedDate ? ' selected' : '';
-                html += '<div class="cal-cell' + isSelected + '" onclick="selectDate(\'' + dateStr + '\')">' + day + '</div>';
-            }
-
-            document.getElementById('calCells').innerHTML = html;
-        }
-
-        function changeCalendarMonth(dir) {
-            calMonth += dir;
-            if (calMonth > 11) { calMonth = 0; calYear++; }
-            else if (calMonth < 0) { calMonth = 11; calYear--; }
-            renderCalendar();
-        }
-
-        function selectDate(dateStr) {
-            document.getElementById('selectedDateInput').value = dateStr;
-            renderCalendar();
-        }
-
+        
         document.addEventListener('DOMContentLoaded', function () {
-            renderCalendar();
 
             const sessionUser = '@(Context.Session.GetString("EmployeeName") ?? "")';
-            if (sessionUser) {
-                const driSelect = document.getElementById('driSelect');
+
+            const driSelect = document.getElementById('driSelect');
+
+            if (sessionUser && driSelect) {
+
                 for (let opt of driSelect.options) {
+
                     if (opt.value.includes(sessionUser)) {
                         driSelect.value = opt.value;
                         break;
                     }
                 }
             }
+
+            const modal = document.getElementById('consumptionModal');
+
+            if (modal) {
+
+                modal.addEventListener('click', function (e) {
+
+                    if (e.target === modal) {
+                        closeConsumptionModal();
+                    }
+
+                });
+            }
+
+            document.addEventListener('keydown', function (e) {
+
+                if (e.key === 'Escape') {
+                    closeConsumptionModal();
+                }
+
+            });
+
+            const shouldOpenModal = @(ViewData.ModelState.IsValid ? "false" : "true");
+
+            if (shouldOpenModal) {
+                openConsumptionModal();
+            }
+
         });
 
+        
+        function openConsumptionModal() {
+
+            const modal = document.getElementById('consumptionModal');
+
+            modal.classList.add('is-open');
+
+            modal.setAttribute('aria-hidden', 'false');
+
+            document.body.classList.add('consumption-modal-open');
+
+        }
+
+
+        function closeConsumptionModal() {
+
+            const modal = document.getElementById('consumptionModal');
+
+            modal.classList.remove('is-open');
+
+            modal.setAttribute('aria-hidden', 'true');
+
+            document.body.classList.remove('consumption-modal-open');
+
+        }
+
+
+        function openAddConsumptionModal() {
+
+            resetForm(false);
+
+            document.getElementById('consumptionModalTitle').innerText =
+                'Add Daily Consumption';
+
+            openConsumptionModal();
+
+            setTimeout(function () {
+
+                const firstInput = document.getElementById('selectedDateInput');
+
+                if (firstInput) {
+                    firstInput.focus();
+                }
+
+            }, 150);
+
+        }
+
+
+
+       
         function editConsumption(id) {
+
             fetch('@Url.Action("GetItemForEdit", "Consumption")?id=' + id)
-                .then(r => r.json())
+
+                .then(response => {
+
+                    if (!response.ok) {
+                        throw new Error('Unable to retrieve consumption details.');
+                    }
+
+                    return response.json();
+
+                })
+
                 .then(data => {
+
+                    // Populate existing form
                     document.getElementById('editId').value = data.id;
+
                     document.getElementById('selectedDateInput').value =
                         data.consumptionDate.split('T')[0];
-                    document.querySelector('[name="WorkingShift"]').value = data.workingShift;
-                    document.querySelector('[name="ProjectCode"]').value = data.projectCode;
-                    document.querySelector('[name="SpareDetails"]').value = data.spareDetails;
-                            document.querySelector('[name="Brand"]').value = data.brand || '';
-        document.querySelector('[name="PartNumber"]').value = data.partNumber || '';
-                    document.querySelector('[name="EquipmentStation"]').value = data.equipmentStation;
-                    document.querySelector('[name="QuantityUsed"]').value = data.quantityUsed;
-                    document.querySelector('[name="LineTarget"]').value = data.lineTarget;
-                    document.querySelector('[name="DriEngineer"]').value = data.driEngineer;
 
-                    document.getElementById('submitBtn').innerText = 'Update Usage Row';
-                    document.getElementById('cancelBtn').style.display = 'block';
-                    document.querySelector('.entry-panel h5').innerHTML =
-                        '<i class="fa-solid fa-pen"></i> Modify Usage Entry';
+                    document.querySelector('[name="WorkingShift"]').value =
+                        data.workingShift;
 
+                    document.querySelector('[name="ProjectCode"]').value =
+                        data.projectCode;
+
+                    document.querySelector('[name="SpareDetails"]').value =
+                        data.spareDetails;
+
+                    document.querySelector('[name="Brand"]').value =
+                        data.brand || '';
+
+                    document.querySelector('[name="PartNumber"]').value =
+                        data.partNumber || '';
+
+                    document.querySelector('[name="EquipmentStation"]').value =
+                        data.equipmentStation;
+
+                    document.querySelector('[name="QuantityUsed"]').value =
+                        data.quantityUsed;
+
+                    document.querySelector('[name="LineTarget"]').value =
+                        data.lineTarget;
+
+                    document.querySelector('[name="DriEngineer"]').value =
+                        data.driEngineer;
+
+                    // Update calendar month and year
+                    const selectedDate = new Date(
+                        data.consumptionDate
+                    );
+
+                    calYear = selectedDate.getFullYear();
+
+                    calMonth = selectedDate.getMonth();
+
+                    // Change modal title
+                    document.getElementById('consumptionModalTitle').innerText =
+                        'Modify Daily Consumption';
+
+                    // Change submit button
+                    document.getElementById('submitBtn').innerHTML =
+                        '<i class="fa-solid fa-floppy-disk"></i> Update Consumption';
+
+                    // Change form action
                     document.getElementById('usageForm').action =
-                        '@Url.Action("Update", "Consumption")/' + id;
+                        '@Url.Action("Update", "Consumption")?id=' +
+                        encodeURIComponent(id);
 
-                    renderCalendar();
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    // Open modal
+                    openConsumptionModal();
+
                 })
-                .catch(err => alert('Error loading item: ' + err));
+
+                .catch(error => {
+
+                    alert('Error loading consumption details: ' + error.message);
+
+                });
+
         }
 
-        function resetForm() {
-            document.getElementById('usageForm').reset();
+
+        
+        function resetForm(closeAfterReset = true) {
+
+            const form = document.getElementById('usageForm');
+
+            form.reset();
+
             document.getElementById('editId').value = '';
-            document.getElementById('submitBtn').innerText = 'Log Usage Row & Report to Admin';
-            document.getElementById('cancelBtn').style.display = 'none';
-            document.querySelector('.entry-panel h5').innerHTML =
-                '<i class="fa-solid fa-plus-circle"></i> Add / Modify Usage Entry';
-            document.getElementById('usageForm').action = '@Url.Action("LogUsage", "Consumption")';
-            renderCalendar();
+
+            document.getElementById('submitBtn').innerHTML =
+                '<i class="fa-solid fa-floppy-disk"></i> Save Consumption';
+
+            document.getElementById('consumptionModalTitle').innerText =
+                'Add Daily Consumption';
+
+            form.action = '@Url.Action("LogUsage", "Consumption")';
+
+            const selectedDate =
+                document.getElementById('selectedDateInput').value;
+
+            if (selectedDate) {
+
+                const date = new Date(selectedDate + 'T00:00:00');
+
+                calYear = date.getFullYear();
+
+                calMonth = date.getMonth();
+
+            }
+
+            if (closeAfterReset) {
+                closeConsumptionModal();
+            }
+
         }
+
 
         function deleteConsumption(id) {
             if (!confirm('Delete this consumption entry?')) return;

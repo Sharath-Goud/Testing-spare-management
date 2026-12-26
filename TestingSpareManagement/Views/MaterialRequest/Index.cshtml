@@ -2,6 +2,8 @@
 
 @{
     ViewData["Title"] = "Material Request";
+    bool isEditMode = Model.Id > 0;
+    bool openModal = isEditMode || (ViewData["OpenRequestModal"] as bool? ?? false);
 }
 
 <link rel="stylesheet"
@@ -9,203 +11,71 @@
       asp-append-version="true" />
 
 <div class="material-request-page-wrapper">
-    
-    <div class="request-panel">
-        <h5><i class="fa-solid fa-file-pen"></i> Request New Spare / Material</h5>
 
+    @* =========================================================
+       MATERIAL REQUEST HISTORY - FULL WIDTH
+       ========================================================= *@
+
+    <div class="queue-panel">
+
+        <div class="queue-header">
+
+            <div class="queue-title">
+                <h5>
+                    <i class="fa-solid fa-list-check"></i>
+                    Material Requisition Requests Queue
+                </h5>
+                <small>View and manage material requisition requests</small>
+            </div>
+
+            <button type="button"
+                    class="btn-add-request"
+                    onclick="openMaterialRequestModal()">
+                <i class="fa-solid fa-plus"></i>
+                Add Item
+            </button>
+
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success material-alert">
+                <i class="fa-solid fa-circle-check"></i>
+                @TempData["SuccessMessage"]
+            </div>
+        }
 
         @if (TempData["EmailSuccessMessage"] != null)
         {
-            <div class="alert alert-success" style="font-size: 0.85rem; padding: 10px;">
-                ✅ @TempData["EmailSuccessMessage"]
+            <div class="alert alert-success material-alert">
+                <i class="fa-solid fa-circle-check"></i>
+                @TempData["EmailSuccessMessage"]
             </div>
         }
 
         @if (TempData["EmailWarning"] != null)
         {
-            <div class="alert alert-warning" style="font-size: 0.85rem; padding: 10px;">
-                ⚠️ @TempData["EmailWarning"]
+            <div class="alert alert-warning material-alert">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                @TempData["EmailWarning"]
             </div>
         }
 
         @if (TempData["ErrorMessage"] != null)
         {
-            <div class="alert alert-danger" style="font-size: 0.85rem; padding: 10px;">
-                ❌ @TempData["ErrorMessage"]
+            <div class="alert alert-danger material-alert">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                @TempData["ErrorMessage"]
             </div>
         }
 
-
-        <form asp-controller="MaterialRequest"
-              asp-action="@(Model.Id > 0 ? "Update" : "Submit")"
-              method="post">
-
-            @Html.AntiForgeryToken()
-
-            <input type="hidden"
-                   asp-for="Id" />
-
-
-            <!-- Interactive Calendar - Material Request -->
-            <div class="form-group">
-                <label>
-                    <i class="fa-solid fa-calendar-days"></i>
-                    Select Request Date
-                </label>
-
-                <div class="calendar-widget">
-                    <div class="cal-header">
-                        <button type="button" onclick="changeRequestCalendarMonth(-1)">
-                            ◀ Prev
-                        </button>
-
-                        <span id="requestCalTitle">
-                            @Model.RequestDate.ToString("MMMM yyyy")
-                        </span>
-
-                        <button type="button" onclick="changeRequestCalendarMonth(1)">
-                            Next ▶
-                        </button>
-                    </div>
-
-                    <div class="cal-grid" id="requestCalCells"></div>
-                </div>
-
-                <input asp-for="RequestDate"
-                       type="date"
-                       id="requestDateInput"
-                       class="form-control-custom"
-                       style="margin-top: 8px;" />
-
-                <span asp-validation-for="RequestDate"
-                      class="text-danger small"></span>
-            </div>
-
-
-            <!-- Target Project Code -->
-
-            <div class="form-group">
-                <label>
-                    <i class="fa-solid fa-folder"></i>
-                    Target Project Code
-                </label>
-
-                <select asp-for="ProjectCode"
-                        asp-items="Model.ProjectCodes"
-                        class="form-control-custom">
-                    <option value="">-- Select Project Code --</option>
-                </select>
-
-                <span asp-validation-for="ProjectCode"
-                      class="text-danger small"></span>
-            </div>
-
-            <!-- Spare Description / Spare Item -->
-            <div class="form-group">
-                <label for="SpareDescription">
-                    <i class="fa-solid fa-microchip"></i>
-                    Spare Item
-                </label>
-
-                <select asp-for="SpareDescription"
-                        id="SpareDescription"
-                        class="form-control-custom"
-                        required>
-                    <option value="">-- Select Spare Item --</option>
-
-                    @if (ViewBag.SpareDescriptions != null)
-                    {
-                        foreach (string item in ViewBag.SpareDescriptions)
-                        {
-                            <option value="@item">@item</option>
-                        }
-                    }
-                </select>
-
-                <span asp-validation-for="SpareDescription"
-                      class="text-danger small"></span>
-            </div>
-
-            <!-- Part Number -->
-            <div class="form-group">
-                <label>Part Number (Part No)</label>
-                <input asp-for="PartNumber" class="form-control-custom" placeholder="e.g. TCL120X30" />
-                <span asp-validation-for="PartNumber" class="text-danger small"></span>
-            </div>
-
-            <!-- Brand -->
-            <div class="form-group">
-                <label>Brand / Manufacturer</label>
-                <input asp-for="Brand" class="form-control-custom" placeholder="e.g. Airtac, Foxlink" />
-            </div>
-
-            <div class="form-group">
-                <label>
-                    <i class="fa-solid fa-gears"></i>
-                    Testing Station
-                </label>
-
-                <select asp-for="TargetMachine"
-                        class="form-control-custom">
-
-                    <option value="">-- Select Testing Station --</option>
-
-                    @foreach (var station in Model.TestingStations)
-                    {
-                        <option value="@station">@station</option>
-                    }
-                </select>
-
-                <span asp-validation-for="TargetMachine"
-                      class="text-danger small"></span>
-            </div>
-
-
-            <!-- Requested Quantity -->
-            <div class="form-group">
-                <label>Requested Quantity (Pcs/Sets)</label>
-                <input asp-for="RequestedQuantity" type="number" class="form-control-custom" placeholder="e.g. 2"/>
-                <span asp-validation-for="RequestedQuantity" class="text-danger small"></span>
-            </div>
-
-
-            <!-- Priority Level -->
-            <div class="form-group">
-                <label>Requirement Priority Level</label>
-
-                <select asp-for="PriorityLevel" class="form-control-custom">
-                    <option value="Normal Reorder">Normal Reorder</option>
-                    <option value="HIGH - Line Down Risk">HIGH - Line Down Risk </option>
-                    <option value="URGENT CRITICAL">URGENT CRITICAL</option>
-                </select>
-
-                <span asp-validation-for="PriorityLevel"
-                      class="text-danger small"></span>
-            </div>
-
-
-            <!-- Justification -->
-            <div class="form-group">
-                <label>Justification / Reason for Request</label>
-                <textarea asp-for="Justification" class="form-control-custom" rows="3" placeholder="Explain line requirement..."></textarea>
-            </div>
-
-            <!-- Submit Button -->
-            <button type="submit" class="btn-submit-request">
-                Submit Request to Admin via Mail
-            </button>
-        </form>
-    </div>
-
-    <div class="queue-panel">
-        <div class="queue-header">
-            <h5><i class="fa-solid fa-list-check"></i> Material Requisition Requests Queue</h5>
-        </div>
-
         <div class="queue-table-container">
+
             <table class="queue-table" id="materialRequestTable">
+
                 <thead>
                     <tr>
+                         <th style="width:55px; text-align:center;">S.NO</th>
                         <th>REQ ID</th>
                         <th>REQ DATE</th>
                         <th>SPARE ITEM</th>
@@ -225,19 +95,39 @@
                 <tbody>
                     @if (Model.Requests != null && Model.Requests.Any())
                     {
+                        int serialNumber =
+                            ((Model.CurrentPage - 1) * Model.PageSize) + 1;
                         foreach (var item in Model.Requests)
                         {
-                            var isPending =
-                            item.Status == "Pending Admin Approval" ||
-                            item.Status == "Pending" ||
-                            string.IsNullOrWhiteSpace(item.Status);
+                            bool isPending =
+                                item.Status == "Pending Admin Approval" ||
+                                item.Status == "Pending" ||
+                                string.IsNullOrWhiteSpace(item.Status);
 
                             <tr>
-                                <td><strong>@item.ReqId</strong></td>
 
-                                <td>@item.RequestDate.ToString("yyyy-MM-dd")</td>
-                                <td><strong class="request-description">@item.SpareDescription</strong></td>
-                                <td><strong class="request-project">@item.ProjectCode</strong></td>
+                                <td style="text-align:center; font-weight:700; color:#6540a5;">
+                                    @serialNumber
+                                </td>
+                                <td>
+                                    <strong>@item.ReqId</strong>
+                                </td>
+
+                                <td>
+                                    @item.RequestDate.ToString("dd-MM-yyyy")
+                                </td>
+
+                                <td>
+                                    <strong class="request-description">
+                                        @item.SpareDescription
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <strong class="request-project">
+                                        @item.ProjectCode
+                                    </strong>
+                                </td>
 
                                 <td>@item.RequestedBy</td>
 
@@ -247,11 +137,17 @@
 
                                 <td>@item.TargetMachine</td>
 
-                                <td> <strong class="request-quantity">@item.RequestedQuantity</strong></td>
+                                <td>
+                                    <strong class="request-quantity">
+                                        @item.RequestedQuantity
+                                    </strong>
+                                </td>
 
                                 <td>
-                                    @if (item.PriorityLevel == "Urgent" ||
-                                                                item.PriorityLevel == "Critical")
+                                    @if (string.Equals(item.PriorityLevel, "Urgent", StringComparison.OrdinalIgnoreCase) ||
+                                         string.Equals(item.PriorityLevel, "Critical", StringComparison.OrdinalIgnoreCase) ||
+                                         string.Equals(item.PriorityLevel, "URGENT CRITICAL", StringComparison.OrdinalIgnoreCase) ||
+                                         string.Equals(item.PriorityLevel, "HIGH - Line Down Risk", StringComparison.OrdinalIgnoreCase))
                                     {
                                         <span class="priority-urgent">
                                             @item.PriorityLevel
@@ -265,43 +161,43 @@
                                     }
                                 </td>
 
-
                                 <td>
-                                    @if (item.Status == "Approved" ||
-                                                                item.Status == "Approved & PR Created")
+                                    @if (string.Equals(item.Status, "Approved", StringComparison.OrdinalIgnoreCase) ||
+                                         string.Equals(item.Status, "Approved & PR Created", StringComparison.OrdinalIgnoreCase))
                                     {
                                         <span class="status-badge status-approved">
-                                            Approved 
+                                            Approved
                                         </span>
                                     }
-                                    else if (item.Status == "Rejected")
+                                    else if (string.Equals(item.Status, "Rejected", StringComparison.OrdinalIgnoreCase))
                                     {
                                         <span class="status-badge status-rejected">
-                                            Rejected 
+                                            Rejected
                                         </span>
                                     }
                                     else
                                     {
                                         <span class="status-badge status-pending">
-                                            @item.Status
+                                            @(string.IsNullOrWhiteSpace(item.Status) ? "Pending" : item.Status)
                                         </span>
                                     }
                                 </td>
 
                                 <td class="admin-action-cell">
-                                    @if (item.Status == "Pending Admin Approval" ||
-                                                                item.Status == "Pending" ||
-                                                                string.IsNullOrWhiteSpace(item.Status))
+                                    @if (isPending)
                                     {
                                         <div class="admin-action-buttons">
+
                                             <form asp-controller="MaterialRequest"
                                                   asp-action="Approve"
                                                   method="post"
                                                   onsubmit="return confirm('Approve this material request?');">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="id" value="@item.Id" />
+
                                                 <button type="submit" class="btn-admin-approve">
-                                                    <i class="fa-solid fa-check"></i> Approve
+                                                    <i class="fa-solid fa-check"></i>
+                                                    Approve
                                                 </button>
                                             </form>
 
@@ -311,21 +207,27 @@
                                                   onsubmit="return confirm('Reject this material request?');">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="id" value="@item.Id" />
+
                                                 <button type="submit" class="btn-admin-reject">
-                                                    <i class="fa-solid fa-xmark"></i> Reject
+                                                    <i class="fa-solid fa-xmark"></i>
+                                                    Reject
                                                 </button>
                                             </form>
+
                                         </div>
                                     }
                                     else
                                     {
-                                        <span class="admin-action-completed">Processed</span>
+                                        <span class="admin-action-completed">
+                                            <i class="fa-solid fa-check-double"></i>
+                                            Processed
+                                        </span>
                                     }
                                 </td>
+
                                 <td class="request-action-cell">
                                     <div class="request-action-buttons">
 
-                                        <!-- EDIT -->
                                         <a asp-controller="MaterialRequest"
                                            asp-action="Edit"
                                            asp-route-id="@item.Id"
@@ -334,7 +236,6 @@
                                             Edit
                                         </a>
 
-                                        <!-- DELETE -->
                                         <form asp-controller="MaterialRequest"
                                               asp-action="Delete"
                                               method="post"
@@ -347,10 +248,9 @@
                                                    name="id"
                                                    value="@item.Id" />
 
-                                            <button type="submit"
-                                                    class="btn-request-delete">
+                                            <button type="submit" class="btn-request-delete">
                                                 <i class="fa-solid fa-trash"></i>
-                                                Del
+                                                Delete
                                             </button>
 
                                         </form>
@@ -358,15 +258,16 @@
                                     </div>
                                 </td>
                             </tr>
+                            serialNumber++;
                         }
                     }
                     else
                     {
                         <tr>
-                            <td colspan="12">
+                            <td colspan="14">
                                 <div class="empty-state">
                                     <i class="fa-solid fa-inbox"></i>
-                                    No material requests found. Submit a request using the form.
+                                    <span>No material requests found. Click Add Item to submit a request.</span>
                                 </div>
                             </td>
                         </tr>
@@ -374,176 +275,489 @@
                 </tbody>
 
             </table>
+
         </div>
+
+        @* =====================================================
+           PAGINATION - SAME COMPACT PATTERN AS DAILY CONSUMPTION
+           ===================================================== *@
+
+        @if (Model.TotalPages > 1)
+        {
+            var pagesToShow = new List<int>();
+
+            if (Model.TotalPages <= 5)
+            {
+                for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    pagesToShow.Add(i);
+                }
+            }
+            else
+            {
+                pagesToShow.Add(1);
+
+                int startPage = Math.Max(2, Model.CurrentPage - 1);
+                int endPage = Math.Min(Model.TotalPages - 1, Model.CurrentPage + 1);
+
+                for (int i = startPage; i <= endPage; i++)
+                {
+                    if (!pagesToShow.Contains(i))
+                    {
+                        pagesToShow.Add(i);
+                    }
+                }
+
+                if (!pagesToShow.Contains(Model.TotalPages))
+                {
+                    pagesToShow.Add(Model.TotalPages);
+                }
+            }
+
+            <div class="pagination-wrapper">
+
+                @if (Model.CurrentPage > 1)
+                {
+                    <a href="@Url.Action("Index", "MaterialRequest", new {
+                        pageNumber = Model.CurrentPage - 1,
+                        pageSize = Model.PageSize
+                    })" class="pagination-nav">
+                        <i class="fa-solid fa-chevron-left"></i>
+                        Back
+                    </a>
+                }
+                else
+                {
+                    <span class="pagination-nav disabled">
+                        <i class="fa-solid fa-chevron-left"></i>
+                        Back
+                    </span>
+                }
+
+                @{
+                    int previousPage = 0;
+                }
+
+                @foreach (var page in pagesToShow)
+                {
+                    if (previousPage > 0 && page - previousPage > 1)
+                    {
+                        <span class="pagination-dots">...</span>
+                    }
+
+                    <a href="@Url.Action("Index", "MaterialRequest", new {
+                        pageNumber = page,
+                        pageSize = Model.PageSize
+                    })"
+                       class="page-btn @(page == Model.CurrentPage ? "active" : "")">
+
+                        @(page)
+
+                    </a>
+
+                    previousPage = page;
+                }
+
+                @if (Model.CurrentPage < Model.TotalPages)
+                {
+                    <a href="@Url.Action("Index", "MaterialRequest", new {
+                        pageNumber = Model.CurrentPage + 1,
+                        pageSize = Model.PageSize
+                    })" class="pagination-nav">
+                        Next
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                }
+                else
+                {
+                    <span class="pagination-nav disabled">
+                        Next
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </span>
+                }
+
+            </div>
+        }
+
+        <div class="pagination-summary">
+            Showing @(
+                Model.TotalRecords == 0
+                    ? 0
+                    : ((Model.CurrentPage - 1) * Model.PageSize) + 1
+            )
+            to @(Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalRecords))
+            of @Model.TotalRecords requests
+        </div>
+
     </div>
 
 </div>
 
+
+@* =============================================================
+   ADD / EDIT MATERIAL REQUEST MODAL
+   The same form fields and model binding are retained.
+   ============================================================= *@
+
+<div class="material-request-modal-overlay @(openModal ? "show" : "")"
+     id="materialRequestModal"
+     aria-hidden="@(!openModal ? "true" : "false")">
+
+    <div class="material-request-modal-dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="materialRequestModalTitle">
+
+        <div class="material-request-modal-header">
+
+            <div class="material-modal-heading">
+
+                <div class="material-modal-heading-icon">
+                    <i class="fa-solid @(isEditMode ? "fa-pen-to-square" : "fa-plus")"></i>
+                </div>
+
+                <div>
+                    <h4 id="materialRequestModalTitle">
+                        @(isEditMode ? "Edit Material Request" : "Request New Spare / Material")
+                    </h4>
+                    <small>
+                        @(isEditMode ? "Update the material request details" : "Enter the material request details")
+                    </small>
+                </div>
+
+            </div>
+
+            <button type="button"
+                    class="material-modal-close"
+                    onclick="closeMaterialRequestModal()"
+                    aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <div class="material-request-modal-body">
+
+            <form id="materialRequestForm"
+                  asp-controller="MaterialRequest"
+                  asp-action="@(isEditMode ? "Update" : "Submit")"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="Id" id="materialRequestId" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger small mb-2"></div>
+
+                <div class="material-form-grid">
+
+                    @* Request Date *@
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-calendar-days"></i>
+                            Select Request Date
+                        </label>
+
+                        <input asp-for="RequestDate"
+                               type="date"
+                               id="requestDateInput"
+                               class="form-control-custom" />
+
+                        <span asp-validation-for="RequestDate"
+                              class="text-danger small"></span>
+                    </div>
+
+                    @* Project Code *@
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-folder"></i>
+                            Target Project Code
+                        </label>
+
+                        <select asp-for="ProjectCode"
+                                asp-items="Model.ProjectCodes"
+                                class="form-control-custom"
+                                id="ProjectCode">
+                            <option value="">-- Select Project Code --</option>
+                        </select>
+
+                        <span asp-validation-for="ProjectCode"
+                              class="text-danger small"></span>
+                    </div>
+
+                    @* Spare Item *@
+                    <div class="form-group">
+                        <label for="SpareDescription">
+                            <i class="fa-solid fa-microchip"></i>
+                            Spare Item
+                        </label>
+
+                        <select asp-for="SpareDescription"
+                                id="SpareDescription"
+                                class="form-control-custom"
+                                required>
+                            <option value="">-- Select Spare Item --</option>
+
+                            @if (ViewBag.SpareDescriptions != null)
+                            {
+                                foreach (string item in ViewBag.SpareDescriptions)
+                                {
+                                    <option value="@item">@item</option>
+                                }
+                            }
+                        </select>
+
+                        <span asp-validation-for="SpareDescription"
+                              class="text-danger small"></span>
+                    </div>
+
+                    @* Part Number *@
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-barcode"></i>
+                            Part Number (Part No)
+                        </label>
+
+                        <input asp-for="PartNumber"
+                               class="form-control-custom"
+                               placeholder="e.g. TCL120X30" />
+
+                        <span asp-validation-for="PartNumber"
+                              class="text-danger small"></span>
+                    </div>
+
+                    @* Brand *@
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-industry"></i>
+                            Brand / Manufacturer
+                        </label>
+
+                        <input asp-for="Brand"
+                               class="form-control-custom"
+                               placeholder="e.g. Airtac, Foxlink" />
+                    </div>
+
+                    @* Testing Station *@
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-gears"></i>
+                            Testing Station
+                        </label>
+
+                        <select asp-for="TargetMachine"
+                                class="form-control-custom">
+                            <option value="">-- Select Testing Station --</option>
+
+                            @if (Model.TestingStations != null)
+                            {
+                                foreach (var station in Model.TestingStations)
+                                {
+                                    <option value="@station">@station</option>
+                                }
+                            }
+                        </select>
+
+                        <span asp-validation-for="TargetMachine"
+                              class="text-danger small"></span>
+                    </div>
+
+                    @* Quantity *@
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-hashtag"></i>
+                            Requested Quantity (Pcs/Sets)
+                        </label>
+
+                        <input asp-for="RequestedQuantity"
+                               type="number"
+                               min="1"
+                               class="form-control-custom"
+                               placeholder="e.g. 2" />
+
+                        <span asp-validation-for="RequestedQuantity"
+                              class="text-danger small"></span>
+                    </div>
+
+                    @* Priority *@
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-flag"></i>
+                            Requirement Priority Level
+                        </label>
+
+                        <select asp-for="PriorityLevel"
+                                class="form-control-custom">
+                            <option value="Normal Reorder">Normal Reorder</option>
+                            <option value="HIGH - Line Down Risk">HIGH - Line Down Risk</option>
+                            <option value="URGENT CRITICAL">URGENT CRITICAL</option>
+                        </select>
+
+                        <span asp-validation-for="PriorityLevel"
+                              class="text-danger small"></span>
+                    </div>
+
+                    @* Justification *@
+                    <div class="form-group material-form-full">
+                        <label>
+                            <i class="fa-solid fa-comment-dots"></i>
+                            Justification / Reason for Request
+                        </label>
+
+                        <textarea asp-for="Justification"
+                                  class="form-control-custom"
+                                  rows="3"
+                                  placeholder="Explain line requirement..."></textarea>
+
+                        <span asp-validation-for="Justification"
+                              class="text-danger small"></span>
+                    </div>
+
+                </div>
+
+                <div class="material-modal-footer">
+
+                    <button type="button"
+                            class="btn-material-cancel"
+                            onclick="closeMaterialRequestModal()">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn-submit-request">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        @(isEditMode ? "Update Material Request" : "Submit Request to Admin via Mail")
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
 @section Scripts {
+
     <partial name="_ValidationScriptsPartial" />
 
     <script>
-        // Calendar date cell click (highlight only)
-        document.querySelectorAll('.date-cell').forEach(cell => {
-            cell.addEventListener('click', function () {
-                document.querySelectorAll('.date-cell').forEach(c => c.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
 
-        function deleteRequest(id) {
-            if (!id || id <= 0) return;
+        function openMaterialRequestModal() {
 
-            if (!confirm('Are you sure you want to delete this material request?')) return;
+            const modal = document.getElementById("materialRequestModal");
+            const form = document.getElementById("materialRequestForm");
 
-            const form = document.createElement('form');
-            form.method = 'POST';
-            form.action = '@Url.Action("Delete", "MaterialRequest")';
+            if (!modal || !form) return;
 
-            const token = document.querySelector('input[name="__RequestVerificationToken"]');
-            if (token) {
-                const t = document.createElement('input');
-                t.type = 'hidden';
-                t.name = '__RequestVerificationToken';
-                t.value = token.value;
-                form.appendChild(t);
+            form.reset();
+
+            // New request must have ID = 0.
+            document.getElementById("materialRequestId").value = "0";
+
+            // Set today's local date.
+            const today = new Date();
+
+            const todayString =
+                today.getFullYear() + "-" +
+                String(today.getMonth() + 1).padStart(2, "0") + "-" +
+                String(today.getDate()).padStart(2, "0");
+
+            const dateInput = document.getElementById("requestDateInput");
+            dateInput.value = todayString;
+
+            // Default project to A246f when available.
+            const projectSelect = document.getElementById("ProjectCode");
+
+            if (projectSelect) {
+                const a246fOption = Array.from(projectSelect.options)
+                    .find(option =>
+                        option.value.toLowerCase() === "a246f");
+
+                if (a246fOption) {
+                    projectSelect.value = a246fOption.value;
+                }
             }
 
-            const idInput = document.createElement('input');
-            idInput.type = 'hidden';
-            idInput.name = 'id';
-            idInput.value = id;
-            form.appendChild(idInput);
+            // Default priority.
+            const prioritySelect = form.querySelector('[name="PriorityLevel"]');
 
-            document.body.appendChild(form);
-            form.submit();
+            if (prioritySelect) {
+                prioritySelect.value = "Normal Reorder";
+            }
+
+            // Clear validation messages from the previous opening.
+            form.querySelectorAll(".input-validation-error")
+                .forEach(element => element.classList.remove("input-validation-error"));
+
+            form.querySelectorAll(".field-validation-error")
+                .forEach(element => {
+                    element.textContent = "";
+                    element.classList.remove("field-validation-error");
+                    element.classList.add("field-validation-valid");
+                });
+
+            const validationSummary = form.querySelector("[data-valmsg-summary='true']");
+
+            if (validationSummary) {
+                validationSummary.classList.remove("validation-summary-errors");
+                validationSummary.classList.add("validation-summary-valid");
+                validationSummary.querySelector("ul")?.replaceChildren();
+            }
+
+            // Switch to Submit action.
+            form.action = '@Url.Action("Submit", "MaterialRequest")';
+
+            document.getElementById("materialRequestModalTitle").textContent =
+                "Request New Spare / Material";
+
+            modal.classList.add("show");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.classList.add("material-request-modal-open");
+
         }
 
+        function closeMaterialRequestModal() {
 
-        (function () {
-            const dateInput = document.getElementById("requestDateInput");
-            const title = document.getElementById("requestCalTitle");
-            const cells = document.getElementById("requestCalCells");
+            const modal = document.getElementById("materialRequestModal");
 
-            if (!dateInput || !title || !cells) return;
+            if (!modal) return;
 
-            function getLocalDateString(date) {
-                const year = date.getFullYear();
-                const month = String(date.getMonth() + 1).padStart(2, "0");
-                const day = String(date.getDate()).padStart(2, "0");
+            modal.classList.remove("show");
+            modal.setAttribute("aria-hidden", "true");
 
-                return `${year}-${month}-${day}`;
-            }
+            document.body.classList.remove("material-request-modal-open");
+        }
 
-            let initialDate = dateInput.value
-                ? dateInput.value.split("T")[0]
-                : getLocalDateString(new Date());
+        document.getElementById("materialRequestModal")
+            ?.addEventListener("click", function (event) {
 
-            if (!dateInput.value) {
-                dateInput.value = initialDate;
-            }
-
-            const initialParts = initialDate.split("-").map(Number);
-
-            let calYear = initialParts[0];
-            let calMonth = initialParts[1] - 1;
-
-            function renderRequestCalendar() {
-                const monthNames = [
-                    "January", "February", "March", "April",
-                    "May", "June", "July", "August",
-                    "September", "October", "November", "December"
-                ];
-
-                title.textContent = `${monthNames[calMonth]} ${calYear}`;
-
-                const firstDay = new Date(calYear, calMonth, 1).getDay();
-                const totalDays = new Date(calYear, calMonth + 1, 0).getDate();
-                const selectedDate = dateInput.value;
-
-                const dayNames = ["S", "M", "T", "W", "T", "F", "S"];
-
-                let html = dayNames
-                    .map(day => `<div class="cal-day-name">${day}</div>`)
-                    .join("");
-
-                for (let i = 0; i < firstDay; i++) {
-                    html += '<div class="cal-cell empty"></div>';
+                if (event.target === this) {
+                    closeMaterialRequestModal();
                 }
 
-                for (let day = 1; day <= totalDays; day++) {
-                    const mm = String(calMonth + 1).padStart(2, "0");
-                    const dd = String(day).padStart(2, "0");
-                    const dateStr = `${calYear}-${mm}-${dd}`;
+            });
 
-                    const isSelected = dateStr === selectedDate;
-                    const isToday = dateStr === getLocalDateString(new Date());
+        document.addEventListener("keydown", function (event) {
 
-                    const classes = [
-                        "cal-cell",
-                        isSelected ? "selected" : "",
-                        isToday ? "today" : ""
-                    ].filter(Boolean).join(" ");
-
-                    html += `
-                        <button type="button"
-                                class="${classes}"
-                                data-date="${dateStr}"
-                                aria-pressed="${isSelected}">
-                            ${day}
-                        </button>`;
-                }
-
-                cells.innerHTML = html;
+            if (event.key === "Escape") {
+                closeMaterialRequestModal();
             }
 
-            // Previous / Next month buttons
-            window.changeRequestCalendarMonth = function (direction) {
-                const nextMonth = new Date(
-                    calYear,
-                    calMonth + direction,
-                    1
-                );
+        });
 
-                calYear = nextMonth.getFullYear();
-                calMonth = nextMonth.getMonth();
+        document.addEventListener("DOMContentLoaded", function () {
 
-                renderRequestCalendar();
-            };
+            const modal = document.getElementById("materialRequestModal");
 
-            // Select a date from the calendar
-            cells.addEventListener("click", function (event) {
-                const button = event.target.closest("button[data-date]");
+            if (modal && modal.classList.contains("show")) {
+                document.body.classList.add("material-request-modal-open");
+            }
 
-                if (!button) return;
-
-                dateInput.value = button.dataset.date;
-
-                const parts = dateInput.value.split("-").map(Number);
-                calYear = parts[0];
-                calMonth = parts[1] - 1;
-
-                dateInput.dispatchEvent(new Event("change", {
-                    bubbles: true
-                }));
-
-                renderRequestCalendar();
-            });
-
-            // Also synchronize when the user changes the native date input.
-            dateInput.addEventListener("change", function () {
-                if (!this.value) return;
-
-                const parts = this.value.split("-").map(Number);
-
-                calYear = parts[0];
-                calMonth = parts[1] - 1;
-
-                renderRequestCalendar();
-            });
-
-            renderRequestCalendar();
-        })();
+        });
 
     </script>
 }

@@ -1,215 +1,59 @@
 ﻿@model TestingSpareManagement.Models.EquipmentConsumableViewModel
-
 @{
     ViewData["Title"] = "Equipment Consumables";
 }
 @{
     var userRole = Context.Session.GetString("Role") ?? "";
-
     var isEmployee = string.Equals(
         userRole,
         "Employee",
         StringComparison.OrdinalIgnoreCase);
 }
-
 <link rel="stylesheet"
       href="~/css/equipment-consumables.css"
       asp-append-version="true" />
-
 <div class="equipment-page-wrapper @(isEmployee ? "employee-equipment-layout" : "")">
-
-    @if (!isEmployee)
-{
-    <div class="equipment-form-panel">
-        <h5><i class="fa-solid fa-plus-circle"></i> Link Spare / Add Requirement</h5>
-
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div class="alert alert-success" style="font-size: 0.8rem; padding: 8px;">
-                ✅ @TempData["SuccessMessage"]
-            </div>
-        }
-        @if (TempData["ErrorMessage"] != null)
-        {
-            <div class="alert alert-danger" style="font-size: 0.8rem; padding: 8px;">
-                ⚠ @TempData["ErrorMessage"]
-            </div>
-        }
-
-        <form asp-controller="Equipment" asp-action="Save" method="post" enctype="multipart/form-data">
-            @Html.AntiForgeryToken()
-
-            <div class="form-group">
-                <label><i class="fa-solid fa-folder"></i> Target Project Code</label>
-                <select asp-for="ProjectCode" class="form-control-custom">
-                    <option value="A246f">A246f</option>
-                    <option value="A246c">A246c</option>
-                    <option value="Vivo_zv6">Vivo_zv6</option>
-                </select>
-            </div>
-
-
-            <div class="form-group">
-                <label for="TestItemName">
-                    <i class="fa-solid fa-microchip"></i>
-                    Spare Item
-                </label>
-
-                <input asp-for="TestItemName"
-                       id="TestItemName"
-                       type="text"
-                       class="form-control-custom"
-                       placeholder="Enter Spare Item Name" />
-
-                <span asp-validation-for="TestItemName"
-                      class="text-danger small"></span>
-            </div>
-
-            <!-- NEW FIELD: PART NUMBER -->
-            <div class="form-group">
-                <label for="PartNumber">
-                    <i class="fa-solid fa-barcode"></i>
-                    Part Number
-                </label>
-
-                <input asp-for="PartNumber"
-                       id="PartNumber"
-                       type="text"
-                       class="form-control-custom"
-                       placeholder="Enter Part Number" />
-
-                <span asp-validation-for="PartNumber"
-                      class="text-danger small"></span>
-            </div>
-
-            <!-- NEW FIELD: BRAND / MANUFACTURER -->
-            <div class="form-group">
-                <label for="BrandManufacturer">
-                    <i class="fa-solid fa-industry"></i>
-                    Brand / Manufacturer
-                </label>
-
-                <input asp-for="BrandManufacturer"
-                       id="BrandManufacturer"
-                       type="text"
-                       class="form-control-custom"
-                       placeholder="Enter Brand / Manufacturer" />
-
-                <span asp-validation-for="BrandManufacturer"
-                      class="text-danger small"></span>
-            </div>
-
-            <div class="form-group">
-                <label>Target Test Equipment Station</label>
-
-                <select asp-for="TargetStation"
-                        class="form-control-custom">
-
-                    <option value="">-- Select Testing Station --</option>
-
-                    @foreach (var station in Model.TestingStations)
-                    {
-                        <option value="@station">@station</option>
-                    }
-                </select>
-
-                <span asp-validation-for="TargetStation"
-                      class="text-danger small"></span>
-            </div>
-
-
-            <div class="form-group">
-                <label><i class="fa-solid fa-boxes-stacked"></i> Spare Bin / Storage Location</label>
-                <input asp-for="StorageLocation" class="form-control-custom" placeholder="e.g. RACK-1 BIN-3" />
-                <span asp-validation-for="StorageLocation" class="text-danger small"></span>
-            </div>
-
-            <div class="form-group">
-                <label><i class="fa-solid fa-triangle-exclamation"></i> Alert Threshold Minimum (Sets Limit)</label>
-                <input asp-for="AlertThresholdMin"
-                       type="number"
-                       class="form-control-custom"
-                       placeholder="e.g. 5"
-                       value="@(Model.AlertThresholdMin == 0 ? "" : Model.AlertThresholdMin.ToString())" />
-                <span asp-validation-for="AlertThresholdMin" class="text-danger small"></span>
-            </div>
-
-            <div class="form-group">
-                <label><i class="fa-solid fa-cubes"></i> Available Quantity (Sets)</label>
-                <input asp-for="AvailableQuantity"
-                       type="number"
-                       class="form-control-custom"
-                       placeholder="e.g. 10"
-                       value="@(Model.AvailableQuantity == 0 ? "" : Model.AvailableQuantity.ToString())" />
-                <span asp-validation-for="AvailableQuantity" class="text-danger small"></span>
-            </div>
-
-            <div class="form-group">
-                <label><i class="fa-solid fa-indian-rupee-sign"></i> Unit Price (INR ₹)</label>
-                <input asp-for="UnitPriceINR"
-                       type="number"
-                       step="0.01"
-                       class="form-control-custom"
-                       placeholder="e.g. 1500.00"
-                       value="@(Model.UnitPriceINR == 0 ? "" : Model.UnitPriceINR.ToString())" />
-                <span asp-validation-for="UnitPriceINR" class="text-danger small"></span>
-            </div>
-
-            <div class="form-group">
-                <label>Specification Cycles Limit</label>
-                <input asp-for="SpecCyclesLimit" type="number" class="form-control-custom" placeholder="e.g. 485" />
-            </div>
-
-            <div class="form-group">
-                <label><i class="fa-solid fa-camera"></i> Upload Equipment Spare Photo</label>
-                <input asp-for="PhotoFile" type="file" class="form-control-custom" accept="image/*" onchange="previewImage(this)" />
-            </div>
-
-            <div class="image-preview-box" id="imagePreviewBox">
-                <div class="preview-placeholder" id="previewPlaceholder">
-                    <i class="fa-solid fa-image"></i>
-                    <span>🖼 Image Preview Box</span>
-                </div>
-                <img id="previewImg" src="" style="display:none;" alt="Preview" />
-            </div>
-
-            <button type="submit" class="btn-save-equipment" style="margin-top: 15px;">
-                Save Equipment Consumable
-            </button>
-            <button type="reset" class="btn-cancel-equipment" onclick="resetPreview()">
-                Cancel Modification
-            </button>
-        </form>
-    </div>
-    }
-
     <div class="equipment-matrix-panel">
-
         <div class="matrix-header">
             <h5><i class="fa-solid fa-toolbox"></i> Equipment Consumables Matrix</h5>
-            <div style="display: flex; gap: 10px;">
-                <button type="button" onclick="exportToExcel()"
-                        style="background-color: #217346; color: white; padding: 6px 15px; border: none; border-radius: 4px; font-size: 0.8rem; font-weight: 600; cursor: pointer;">
+            <div class="matrix-header-actions">
+                @if (!isEmployee)
+                {
+                    <button type="button" class="btn-add-equipment" onclick="openEquipmentAddModal()">
+                        <i class="fa-solid fa-plus"></i> Add Item
+                    </button>
+                }
+                <button type="button" class="btn-export-excel" onclick="exportToExcel()">
                     <i class="fa-solid fa-file-excel"></i> Export Excel
                 </button>
-                <button type="button" onclick="exportToPdf()"
-                        style="background-color: #c82333; color: white; padding: 6px 15px; border: none; border-radius: 4px; font-size: 0.8rem; font-weight: 600; cursor: pointer;">
+                <button type="button" class="btn-export-pdf" onclick="exportToPdf()">
                     <i class="fa-solid fa-file-pdf"></i> Export PDF
                 </button>
             </div>
         </div>
-
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="equipment-page-alert alert-success">
+                <i class="fa-solid fa-circle-check"></i> @TempData["SuccessMessage"]
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="equipment-page-alert alert-danger">
+                <i class="fa-solid fa-circle-exclamation"></i> @TempData["ErrorMessage"]
+            </div>
+        }
         <div class="matrix-search">
             <div class="matrix-search-box">
                 <i class="fa-solid fa-magnifying-glass"></i>
                 <input type="text" id="matrixSearchInput" placeholder="Type Test Item Name, Project, Equipment, or Location to search..." />
             </div>
         </div>
-
         <div class="matrix-table-container">
             <table class="matrix-table" id="equipmentTable">
                 <thead>
                     <tr>
+                        <th>S.NO</th>
                         <th>PHOTO</th>
                         <th>SPARE ITEM</th>
                         <th>PART NUMBER</th>
@@ -220,7 +64,6 @@
                         <th>AVAILABLE QTY</th>
                         <th>ALERT MIN</th>
                         <th>UNIT PRICE (INR / RMB)</th>
-                        <th>SPEC. CYCLES</th>
                         <th>STATUS</th>
                         @if (!isEmployee)
                         {
@@ -231,9 +74,15 @@
                 <tbody>
                     @if (Model.Equipments != null && Model.Equipments.Any())
                     {
-                        foreach (var item in Model.Equipments)
+                        @for (int i = 0; i < Model.Equipments.Count; i++)
                         {
+                            var item = Model.Equipments[i];
+
                             <tr>
+                                <td class="serial-number">
+                                    @(((Model.CurrentPage - 1) * Model.PageSize) + i + 1)
+                                </td>
+
                                 <td>
                                     <div class="photo-thumb">
                                         @if (!string.IsNullOrEmpty(item.PhotoPath))
@@ -249,47 +98,45 @@
                                         {
                                             <span>Photo</span>
                                         }
-                                    </div>
-                                </td>
-                                <td>
-                                    <button type="button"
-                                            class="equipment-history-link"
-                                            data-id="@item.Id"
-                                            data-name="@item.TestItemName"
-                                            data-project="@item.ProjectCode"
-                                            data-equipment="@item.AssignedEquipment"
-                                            data-location="@item.StorageLocation"
-                                            data-price="@item.UnitPriceINR.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
-                                            data-quantity="@item.AvailableQuantity"
-                                            data-cycles="@item.SpecCycles"
-                                            data-photo="@item.PhotoPath"
-                                            onclick="openPurchaseHistory(this)">
-                                        @item.TestItemName
-                                    </button>
-                                </td>
-                                <td>
-                                    @(string.IsNullOrWhiteSpace(item.PartNumber)
-                                                                ? "—"
-                                                                : item.PartNumber)
-                                                                              </td>
-                                <td>
-                                    @(string.IsNullOrWhiteSpace(item.BrandManufacturer)
-                                                                ? "—"
-                                                                : item.BrandManufacturer)
-                                </td>
-
-                                <td><span class="project-code">@item.ProjectCode</span></td>
-                                <td>@item.AssignedEquipment</td>
-                                <td><span class="storage-location">@item.StorageLocation</span></td>
-                                <td><span class="available-qty">@item.AvailableQuantity Sets</span></td>
-                                <td>@item.AlertThreshold Sets</td>
-                                <td>
-                                    <span class="unit-price-inr">₹@item.UnitPriceINR.ToString("N2")</span>
-                                    <span class="unit-price-rmb">¥@item.UnitPriceRMB.ToString("N2")</span>
-                                </td>
-                                <td>@item.SpecCycles</td>
-                                <td>
-                                    @if (item.Status == "LOW STOCK")
+                            </div>
+                        </td>
+                        <td>
+                            <button type="button"
+                                    class="equipment-history-link"
+                                    data-id="@item.Id"
+                                    data-name="@item.TestItemName"
+                                    data-project="@item.ProjectCode"
+                                    data-equipment="@item.AssignedEquipment"
+                                    data-location="@item.StorageLocation"
+                                    data-price="@item.UnitPriceINR.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                    data-quantity="@item.AvailableQuantity"
+                                    data-cycles="@item.SpecCycles"
+                                    data-photo="@item.PhotoPath"
+                                    onclick="openPurchaseHistory(this)">
+                                @item.TestItemName
+                            </button>
+                        </td>
+                        <td>
+                            @(string.IsNullOrWhiteSpace(item.PartNumber)
+                                                        ? "—"
+                                                        : item.PartNumber)
+                                                                      </td>
+                                                                      <td>
+                            @(string.IsNullOrWhiteSpace(item.BrandManufacturer)
+                                                        ? "—"
+                                                        : item.BrandManufacturer)
+                        </td>
+                        <td><span class="project-code">@item.ProjectCode</span></td>
+                        <td>@item.AssignedEquipment</td>
+                        <td><span class="storage-location">@item.StorageLocation</span></td>
+                        <td><span class="available-qty">@item.AvailableQuantity Sets</span></td>
+                        <td>@item.AlertThreshold Sets</td>
+                        <td>
+                            <span class="unit-price-inr">₹@item.UnitPriceINR.ToString("N2")</span>
+                            <span class="unit-price-rmb">¥@item.UnitPriceRMB.ToString("N2")</span>
+                        </td>
+                        <td>
+                            @if (item.Status == "LOW STOCK")
                                     {
                                         <span class="status-pill-low">⚠ LOW<br />STOCK</span>
                                     }
@@ -330,20 +177,17 @@
             <div id="equipmentImageModal"
                  class="equipment-image-modal"
                  onclick="closeEquipmentImage(event)">
-
                 <button type="button"
                         class="equipment-image-close"
                         onclick="hideEquipmentImage()"
                         aria-label="Close image">
                     &times;
                 </button>
-
                 <div class="equipment-image-container">
                     <img id="equipmentImageLarge"
                          src=""
                          alt="Equipment Spare Photo" />
                 </div>
-
                 <div id="equipmentImageCaption"
                      class="equipment-image-caption">
                     Equipment Spare Photo
@@ -351,23 +195,69 @@
             </div>
         </div>
 
+        @if (Model.TotalPages > 1)
+{
+    <div class="equipment-pagination">
 
-        <!-- PURCHASE HISTORY MODAL -->
+        @if (Model.CurrentPage > 1)
+        {
+            <a href="@Url.Action("Index", "Equipment", new {
+                    pageNumber = Model.CurrentPage - 1
+                })"
+               class="equipment-page-link equipment-page-nav">
+                ‹ Back
+            </a>
+        }
+        else
+        {
+            <span class="equipment-page-link equipment-page-nav disabled">
+                ‹ Back
+            </span>
+        }
+
+        @for (int pageNumberItem = 1;
+              pageNumberItem <= Model.TotalPages;
+              pageNumberItem++)
+        {
+            <a href="@Url.Action("Index", "Equipment", new {
+                    pageNumber = pageNumberItem
+                })"
+               class="equipment-page-link @(pageNumberItem == Model.CurrentPage ? "active" : "")">
+                @pageNumberItem
+            </a>
+        }
+
+        @if (Model.CurrentPage < Model.TotalPages)
+        {
+            <a href="@Url.Action("Index", "Equipment", new {
+                    pageNumber = Model.CurrentPage + 1
+                })"
+               class="equipment-page-link equipment-page-nav">
+                Next ›
+            </a>
+        }
+        else
+        {
+            <span class="equipment-page-link equipment-page-nav disabled">
+                Next ›
+            </span>
+        }
+
+    </div>
+}
+
         <div id="purchaseHistoryModal"
              class="purchase-history-modal"
              aria-hidden="true">
-
             <div class="purchase-history-dialog"
                  role="dialog"
                  aria-modal="true"
                  aria-labelledby="purchaseHistoryTitle">
-
                 <div class="purchase-history-header">
                     <h3 id="purchaseHistoryTitle">
                         <span>📦</span>
                         <span id="historyItemTitle">Purchase History</span>
                     </h3>
-
                     <button type="button"
                             class="purchase-history-close"
                             onclick="closePurchaseHistory()"
@@ -375,36 +265,27 @@
                         &times;
                     </button>
                 </div>
-
                 <div class="purchase-history-content">
-
-                    <!-- LEFT: ITEM DETAILS -->
                     <section class="purchase-history-details">
-
                         <div class="history-product-card">
                             <div class="history-product-photo">
                                 <img id="historyItemPhoto"
                                      src=""
                                      alt="Equipment"
                                      hidden />
-
                                 <span id="historyPhotoPlaceholder">
                                     No Image
                                 </span>
                             </div>
-
                             <div class="history-product-info">
                                 <span class="history-eyebrow">
                                     TARGET CONSUMABLE
                                 </span>
-
                                 <h4 id="historyItemName">—</h4>
                             </div>
                         </div>
-
                         <div class="history-specifications">
                             <h4>📊 Technical Specifications &amp; Parameters:</h4>
-
                             <ul>
                                 <li>
                                     <strong>Assigned Equipment:</strong>
@@ -432,7 +313,6 @@
                                 </li>
                             </ul>
                         </div>
-
                         <div class="history-tracking-note">
                             <h4>💡 Deep Tracking Note:</h4>
                             <p>
@@ -440,13 +320,9 @@
                                 this test item are displayed on the right.
                             </p>
                         </div>
-
                     </section>
-
-                    <!-- RIGHT: PURCHASE HISTORY -->
                     <section class="purchase-history-records">
                         <h4>📋 Previous Purchase Records</h4>
-
                         <div class="history-table-wrapper">
                             <table class="history-table">
                                 <thead>
@@ -458,7 +334,6 @@
                                         <th>STATUS</th>
                                     </tr>
                                 </thead>
-
                                 <tbody id="purchaseHistoryRows">
                                     <tr>
                                         <td colspan="5" class="history-message">
@@ -469,29 +344,155 @@
                             </table>
                         </div>
                     </section>
-
                 </div>
             </div>
         </div>
-
     </div>
-
 </div>
-
-
+<div id="equipmentAddModal" class="equipment-add-modal" aria-hidden="true">
+    <div class="equipment-add-dialog" role="dialog" aria-modal="true" aria-labelledby="equipmentAddTitle">
+        <div class="equipment-add-header">
+            <div class="equipment-add-title-wrap">
+                <div class="equipment-add-icon"><i class="fa-solid fa-plus"></i></div>
+                <div>
+                    <h3 id="equipmentAddTitle">Add Equipment Consumable</h3>
+                    <span>Enter equipment consumable information</span>
+                </div>
+            </div>
+            <button type="button" class="equipment-add-close" onclick="closeEquipmentAddModal()" aria-label="Close">&times;</button>
+        </div>
+        <div class="equipment-add-body">
+            <div class="equipment-add-form-wrap">
+                <form id="equipmentAddForm" asp-controller="Equipment" asp-action="Save" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div class="equipment-add-grid">
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-folder"></i> Target Project Code</label>
+                            <select asp-for="ProjectCode" class="form-control-custom">
+                                <option value="A246f">A246f</option>
+                                <option value="A246c">A246c</option>
+                                <option value="Vivo_zv6">Vivo_zv6</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="TestItemName">
+                                <i class="fa-solid fa-microchip"></i>
+                                Spare Item
+                            </label>
+                            <input asp-for="TestItemName"
+                                   id="TestItemName"
+                                   type="text"
+                                   class="form-control-custom"
+                                   placeholder="Enter Spare Item Name" />
+                            <span asp-validation-for="TestItemName"
+                                  class="text-danger small"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="PartNumber">
+                                <i class="fa-solid fa-barcode"></i>
+                                Part Number
+                            </label>
+                            <input asp-for="PartNumber"
+                                   id="PartNumber"
+                                   type="text"
+                                   class="form-control-custom"
+                                   placeholder="Enter Part Number" />
+                            <span asp-validation-for="PartNumber"
+                                  class="text-danger small"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="BrandManufacturer">
+                                <i class="fa-solid fa-industry"></i>
+                                Brand / Manufacturer
+                            </label>
+                            <input asp-for="BrandManufacturer"
+                                   id="BrandManufacturer"
+                                   type="text"
+                                   class="form-control-custom"
+                                   placeholder="Enter Brand / Manufacturer" />
+                            <span asp-validation-for="BrandManufacturer"
+                                  class="text-danger small"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>Target Test Equipment Station</label>
+                            <select asp-for="TargetStation"
+                                    class="form-control-custom">
+                                <option value="">-- Select Testing Station --</option>
+                                @foreach (var station in Model.TestingStations)
+                                {
+                                    <option value="@station">@station</option>
+                                }
+                            </select>
+                            <span asp-validation-for="TargetStation"
+                                  class="text-danger small"></span>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-boxes-stacked"></i> Spare Bin / Storage Location</label>
+                            <input asp-for="StorageLocation" class="form-control-custom" placeholder="e.g. RACK-1 BIN-3" />
+                            <span asp-validation-for="StorageLocation" class="text-danger small"></span>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-triangle-exclamation"></i> Alert Threshold Minimum (Sets Limit)</label>
+                            <input asp-for="AlertThresholdMin"
+                                   type="number"
+                                   class="form-control-custom"
+                                   placeholder="e.g. 5"
+                                   value="@(Model.AlertThresholdMin == 0 ? "" : Model.AlertThresholdMin.ToString())" />
+                            <span asp-validation-for="AlertThresholdMin" class="text-danger small"></span>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-cubes"></i> Available Quantity (Sets)</label>
+                            <input asp-for="AvailableQuantity"
+                                   type="number"
+                                   class="form-control-custom"
+                                   placeholder="e.g. 10"
+                                   value="@(Model.AvailableQuantity == 0 ? "" : Model.AvailableQuantity.ToString())" />
+                            <span asp-validation-for="AvailableQuantity" class="text-danger small"></span>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-indian-rupee-sign"></i> Unit Price (INR ₹)</label>
+                            <input asp-for="UnitPriceINR"
+                                   type="number"
+                                   step="0.01"
+                                   class="form-control-custom"
+                                   placeholder="e.g. 1500.00"
+                                   value="@(Model.UnitPriceINR == 0 ? "" : Model.UnitPriceINR.ToString())" />
+                            <span asp-validation-for="UnitPriceINR" class="text-danger small"></span>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-camera"></i> Upload Equipment Spare Photo</label>
+                            <input asp-for="PhotoFile" type="file" class="form-control-custom" accept="image/*" onchange="previewImage(this)" />
+                        </div>
+                        <div class="image-preview-box equipment-add-full" id="imagePreviewBox">
+                            <div class="preview-placeholder" id="previewPlaceholder">
+                                <i class="fa-solid fa-image"></i>
+                                <span>🖼 Image Preview Box</span>
+                            </div>
+                            <img id="previewImg" src="" style="display:none;" alt="Preview" />
+                        </div>
+                    </div><div class="equipment-add-actions equipment-add-full">
+                        <button type="submit" class="btn-save-equipment" style="margin-top: 15px;">
+                            Save Equipment Consumable
+                        </button>
+                        <button type="reset" class="btn-cancel-equipment" onclick="resetPreview()">
+                            Cancel Modification
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="modal fade" id="editEquipmentModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <form asp-controller="Equipment" asp-action="Update" method="post" enctype="multipart/form-data">
                 @Html.AntiForgeryToken()
-
                 <input type="hidden" name="Id" id="editId" />
-
                 <div class="modal-header">
                     <h5 class="modal-title">✏ Edit Equipment Consumable</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-
                 <div class="modal-body">
                     <div class="row">
                         <div class="col-md-6">
@@ -510,7 +511,6 @@
                                 <input type="text" name="TestItemName" id="editTestItemName" class="form-control-custom" required />
                             </div>
                         </div>
-                        <!-- Part Number and Brand / Manufacturer -->
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
@@ -523,7 +523,6 @@
                                            placeholder="Enter Part Number" />
                                 </div>
                             </div>
-
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="editBrandManufacturer">Brand / Manufacturer</label>
@@ -537,7 +536,6 @@
                             </div>
                         </div>
                     </div>
-
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
@@ -545,9 +543,7 @@
                                 <select name="TargetStation"
                                         id="editTargetStation"
                                         class="form-control-custom">
-
                                     <option value="">-- Select Testing Station --</option>
-
                                     @foreach (var station in Model.TestingStations)
                                     {
                                         <option value="@station">@station</option>
@@ -562,7 +558,6 @@
                             </div>
                         </div>
                     </div>
-
                     <div class="row">
                         <div class="col-md-4">
                             <div class="form-group">
@@ -583,7 +578,6 @@
                             </div>
                         </div>
                     </div>
-
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
@@ -599,7 +593,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-primary">
@@ -610,17 +603,47 @@
         </div>
     </div>
 </div>
-
-
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-
     <script>
-        
+        function openEquipmentAddModal() {
+            const modal = document.getElementById("equipmentAddModal");
+            if (!modal) return;
+            modal.classList.add("active");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.classList.add("equipment-add-modal-open");
+            const firstField = modal.querySelector("select, input:not([type=hidden])");
+            if (firstField) setTimeout(() => firstField.focus(), 120);
+        }
+        function closeEquipmentAddModal() {
+            const modal = document.getElementById("equipmentAddModal");
+            if (!modal) return;
+            modal.classList.remove("active");
+            modal.setAttribute("aria-hidden", "true");
+            document.body.classList.remove("equipment-add-modal-open");
+        }
+        document.addEventListener("click", function (event) {
+            const modal = document.getElementById("equipmentAddModal");
+            if (modal && event.target === modal) closeEquipmentAddModal();
+        });
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") closeEquipmentAddModal();
+        });
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("equipmentAddForm");
+            if (!form) return;
+            form.addEventListener("submit", function () {
+                const submitButton = form.querySelector(".btn-save-equipment");
+                if (submitButton) {
+                    submitButton.disabled = true;
+                    submitButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+                }
+                closeEquipmentAddModal();
+            });
+        });
         function previewImage(input) {
             const preview = document.getElementById('previewImg');
             const placeholder = document.getElementById('previewPlaceholder');
-
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
                 reader.onload = function (e) {
@@ -631,7 +654,6 @@
                 reader.readAsDataURL(input.files[0]);
             }
         }
-
         function resetPreview() {
             const preview = document.getElementById('previewImg');
             const placeholder = document.getElementById('previewPlaceholder');
@@ -639,29 +661,23 @@
             preview.src = '';
             placeholder.style.display = 'flex';
         }
-
         document.getElementById('matrixSearchInput').addEventListener('keyup', function () {
             const query = this.value.toLowerCase();
             const rows = document.querySelectorAll('#equipmentTable tbody tr');
-
             rows.forEach(row => {
                 const text = row.textContent.toLowerCase();
                 row.style.display = text.includes(query) ? '' : 'none';
             });
         });
-
-
         function openEditModal(id) {
             fetch('@Url.Action("Edit", "Equipment")/' + encodeURIComponent(id))
                 .then(response => {
                     if (!response.ok) {
                         throw new Error('Failed to load equipment. HTTP status: ' + response.status);
                     }
-
                     return response.json();
                 })
                 .then(data => {
-                    // Map the response properties to the corresponding form fields.
                     const fields = {
                         editId: data.id,
                         editProjectCode: data.projectCode,
@@ -675,28 +691,20 @@
                         editUnitPrice: data.unitPriceINR,
                         editSpecCycles: data.specCycles
                     };
-
-                    // Check that every required input exists before assigning values.
                     for (const [elementId, value] of Object.entries(fields)) {
                         const element = document.getElementById(elementId);
-
                         if (!element) {
                             throw new Error(
                                 'Edit modal field "' + elementId +
                                 '" was not found. Check its HTML id.'
                             );
                         }
-
                         element.value = value ?? '';
                     }
-
-                    // Open the modal.
                     const modalElement = document.getElementById('editEquipmentModal');
-
                     if (!modalElement) {
                         throw new Error('Edit modal was not found.');
                     }
-
                     bootstrap.Modal.getOrCreateInstance(modalElement).show();
                 })
                 .catch(error => {
@@ -704,15 +712,11 @@
                     alert('Error loading equipment: ' + error.message);
                 });
         }
-        
-
         function deleteEquipment(id) {
             if (!confirm('Are you sure you want to delete this equipment?')) return;
-
             const form = document.createElement('form');
             form.method = 'POST';
             form.action = '@Url.Action("Delete", "Equipment")';
-
             const token = document.querySelector('input[name="__RequestVerificationToken"]');
             if (token) {
                 const hiddenToken = document.createElement('input');
@@ -721,51 +725,39 @@
                 hiddenToken.value = token.value;
                 form.appendChild(hiddenToken);
             }
-
             const idInput = document.createElement('input');
             idInput.type = 'hidden';
             idInput.name = 'id';
             idInput.value = id;
             form.appendChild(idInput);
-
             document.body.appendChild(form);
             form.submit();
         }
-
         function exportToExcel() {
             const table = document.getElementById('equipmentTable');
             const dataRows = table.querySelectorAll('tbody tr');
-
             if (dataRows.length === 0 || (dataRows.length === 1 && dataRows[0].querySelector('.matrix-empty'))) {
                 alert('No data to export.');
                 return;
             }
-
             const headers = ['PROJECT', 'TEST ITEM', 'ASSIGNED EQUIPMENT',
                 'STORAGE LOCATION', 'AVAILABLE QTY', 'ALERT MIN',
                 'UNIT PRICE INR', 'UNIT PRICE RMB', 'SPEC CYCLES', 'STATUS'];
-
             let csv = headers.map(h => '"' + h + '"').join(',') + '\n';
-
             dataRows.forEach(row => {
                 if (row.querySelector('.matrix-empty')) return;
-
                 const cells = row.querySelectorAll('td');
                 const rowData = [];
-
                 cells.forEach((cell, index) => {
                     if (index === 0 || index === cells.length - 1) return;
-
                     let text = cell.innerText.trim().replace(/\s+/g, ' ');
                     text = text.replace(/"/g, '""');
                     rowData.push('"' + text + '"');
                 });
-
                 if (rowData.length > 0) {
                     csv += rowData.join(',') + '\n';
                 }
             });
-
             const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
@@ -774,18 +766,14 @@
             link.click();
             document.body.removeChild(link);
         }
-
         function exportToPdf() {
             const table = document.getElementById('equipmentTable');
             const dataRows = table.querySelectorAll('tbody tr');
-
             if (dataRows.length === 0 || (dataRows.length === 1 && dataRows[0].querySelector('.matrix-empty'))) {
                 alert('No data to export.');
                 return;
             }
-
             const printWindow = window.open('', '_blank');
-
             let html = '';
             html += '<html><head>';
             html += '<title>Equipment Consumables - ' + new Date().toLocaleDateString() + '</title>';
@@ -814,13 +802,10 @@
             html += '<th>STATUS</th>';
             html += '</tr></thead>';
             html += '<tbody>';
-
             dataRows.forEach(row => {
                 if (row.querySelector('.matrix-empty')) return;
-
                 const cells = row.querySelectorAll('td');
                 if (cells.length < 11) return;
-
                 html += '<tr>';
                 html += '<td>' + cells[1].innerText.trim() + '</td>';
                 html += '<td>' + cells[2].innerText.trim() + '</td>';
@@ -833,112 +818,81 @@
                 html += '<td>' + cells[9].innerText.trim() + '</td>';
                 html += '</tr>';
             });
-
             html += '<\/tbody></table>';
             html += '<\/body></html>';
-
             printWindow.document.open();
             printWindow.document.write(html);
             printWindow.document.close();
-
             setTimeout(function () {
                 printWindow.focus();
                 printWindow.print();
             }, 500);
         }
-
                 function openEquipmentImage(imageUrl, imageAlt) {
             if (!imageUrl) {
                 return;
             }
-
             const modal = document.getElementById("equipmentImageModal");
             const largeImage = document.getElementById("equipmentImageLarge");
             const caption = document.getElementById("equipmentImageCaption");
-
             if (!modal || !largeImage) {
                 return;
             }
-
             largeImage.src = imageUrl;
             largeImage.alt = imageAlt || "Equipment Spare Photo";
-
             if (caption) {
                 caption.textContent = imageAlt || "Equipment Spare Photo";
             }
-
             modal.classList.add("active");
             document.body.classList.add("equipment-image-modal-open");
         }
-
         function hideEquipmentImage() {
             const modal = document.getElementById("equipmentImageModal");
             const largeImage = document.getElementById("equipmentImageLarge");
-
             if (modal) {
                 modal.classList.remove("active");
             }
-
             document.body.classList.remove("equipment-image-modal-open");
-
             if (largeImage) {
                 largeImage.src = "";
             }
         }
-
-        // Close when clicking outside the image
         function closeEquipmentImage(event) {
             if (event.target.id === "equipmentImageModal") {
                 hideEquipmentImage();
             }
         }
-
-        // Close using Escape key
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape") {
                 hideEquipmentImage();
             }
         });
-
-
-
         async function openPurchaseHistory(button) {
             const modal = document.getElementById("purchaseHistoryModal");
             const itemId = button.dataset.id;
-
             document.getElementById("historyItemTitle").textContent =
                 button.dataset.name || "Purchase History";
-
             document.getElementById("historyItemName").textContent =
                 button.dataset.name || "—";
-
             document.getElementById("historyProject").textContent =
                 button.dataset.project || "—";
-
             document.getElementById("historyEquipment").textContent =
                 button.dataset.equipment || "—";
-
             document.getElementById("historyLocation").textContent =
                 button.dataset.location || "—";
-
             document.getElementById("historyPrice").textContent =
                 "₹" + (button.dataset.price || "0.00");
-
             document.getElementById("historyQuantity").textContent =
                 (button.dataset.quantity || "0") + " Sets";
-
             document.getElementById("historyCycles").textContent =
                 button.dataset.cycles || "—";
-
             const photo = document.getElementById("historyItemPhoto");
             const placeholder = document.getElementById("historyPhotoPlaceholder");
-
             photo.onerror = () => {
                 photo.hidden = true;
                 photo.removeAttribute("src");
                 placeholder.hidden = false;
             };
-
             if (button.dataset.photo) {
                 photo.src = button.dataset.photo;
                 photo.hidden = false;
@@ -948,14 +902,11 @@
                 photo.removeAttribute("src");
                 placeholder.hidden = false;
             }
-
             modal.classList.add("active");
             modal.setAttribute("aria-hidden", "false");
             document.body.classList.add("purchase-history-open");
-
             const rows = document.getElementById("purchaseHistoryRows");
             rows.replaceChildren();
-
             const loadingRow = document.createElement("tr");
             const loadingCell = document.createElement("td");
             loadingCell.colSpan = 5;
@@ -963,38 +914,28 @@
             loadingCell.textContent = "Loading purchase history...";
             loadingRow.appendChild(loadingCell);
             rows.appendChild(loadingRow);
-
             try {
-                // This endpoint must return purchase history for this equipment ID.
                 const response = await fetch(
                     '@Url.Action("PurchaseHistory", "Equipment")?id=' +
                     encodeURIComponent(itemId),
                     { headers: { "Accept": "application/json" } }
                 );
-
                 if (!response.ok) {
                     throw new Error("Unable to retrieve purchase history.");
                 }
-
                 const records = await response.json();
-
-                // Ignore a response if the user has already opened another item.
                 if (!modal.classList.contains("active") ||
                     document.getElementById("historyItemTitle").textContent !==
                     (button.dataset.name || "Purchase History")) {
                     return;
                 }
-
                 rows.replaceChildren();
-
                 if (!Array.isArray(records) || records.length === 0) {
                     showHistoryMessage(rows, "No previous purchase records found.");
                     return;
                 }
-
                 records.forEach(record => {
                     const tr = document.createElement("tr");
-
                     [
                         record.date,
                         record.prNo,
@@ -1004,14 +945,11 @@
                     ].forEach((value, index) => {
                         const td = document.createElement("td");
                         td.textContent = value ?? "—";
-
                         if (index === 1) {
                             td.className = "history-pr-number";
                         }
-
                         tr.appendChild(td);
                     });
-
                     rows.appendChild(tr);
                 });
             } catch (error) {
@@ -1023,39 +961,31 @@
                 console.error(error);
             }
         }
-
         function showHistoryMessage(tbody, message) {
             const tr = document.createElement("tr");
             const td = document.createElement("td");
-
             td.colSpan = 5;
             td.className = "history-message";
             td.textContent = message;
-
             tr.appendChild(td);
             tbody.appendChild(tr);
         }
-
         function closePurchaseHistory() {
             const modal = document.getElementById("purchaseHistoryModal");
-
             modal.classList.remove("active");
             modal.setAttribute("aria-hidden", "true");
             document.body.classList.remove("purchase-history-open");
         }
-
         document.getElementById("purchaseHistoryModal")
             .addEventListener("click", function (event) {
                 if (event.target === this) {
                     closePurchaseHistory();
                 }
             });
-
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape") {
                 closePurchaseHistory();
             }
         });
-
     </script>
 }

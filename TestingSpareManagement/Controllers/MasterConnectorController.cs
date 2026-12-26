@@ -3,6 +3,7 @@ using Microsoft.Data.SqlClient;
 using TestingSpareManagement.Models;
 using TestingSpareManagement.ViewModels;
 
+
 // Aliases to avoid SqlDbType conflict
 using SqlDbType = System.Data.SqlDbType;
 using CommandType = System.Data.CommandType;
@@ -23,23 +24,25 @@ namespace TestingSpareManagement.Controllers
             _environment = environment;
         }
 
+
         [HttpGet]
         public async Task<IActionResult> Index(
             int pageNumber = 1,
-            int pageSize = 25)
+            int pageSize = 15)
         {
+            const int recordsPerPage = 15;
+
             if (pageNumber < 1)
                 pageNumber = 1;
 
-            int[] allowedPageSizes = { 10, 25, 50, 100 };
+            // Always display exactly 15 records per page.
+            pageSize = recordsPerPage;
 
-            if (!allowedPageSizes.Contains(pageSize))
-                pageSize = 25;
-
-            var model = new MasterConnectorViewModel();
-
-            model.CurrentPage = pageNumber;
-            model.PageSize = pageSize;
+            var model = new MasterConnectorViewModel
+            {
+                CurrentPage = pageNumber,
+                PageSize = pageSize
+            };
 
             var result = await GetMasterConnectors(pageNumber, pageSize);
 
@@ -50,14 +53,16 @@ namespace TestingSpareManagement.Controllers
             {
                 return RedirectToAction(nameof(Index), new
                 {
-                    pageNumber = model.TotalPages,
-                    pageSize = pageSize
+                    pageNumber = model.TotalPages
                 });
             }
+
             await LoadProjects(model);
             await LoadTestingStations();
+
             return View(model);
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -137,14 +142,17 @@ namespace TestingSpareManagement.Controllers
             await command.ExecuteNonQueryAsync();
 
             TempData["SuccessMessage"] = "Connector saved successfully.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new
+            {
+                pageNumber = Math.Max(1, model.CurrentPage)
+            });
         }
 
         [HttpGet]
         public async Task<IActionResult> Edit(
             int id,
             int pageNumber = 1,
-            int pageSize = 25)
+            int pageSize = 15)
         {
             if (id <= 0)
             {
@@ -163,7 +171,7 @@ namespace TestingSpareManagement.Controllers
 
             model.Connector = connector;
             model.CurrentPage = pageNumber;
-            model.PageSize = pageSize;
+            model.PageSize = 15;
 
             await LoadConnectorReport(model);
             await LoadProjects(model);
@@ -273,7 +281,9 @@ namespace TestingSpareManagement.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(
+    int id,
+    int pageNumber = 1)
         {
             if (id <= 0)
             {
@@ -296,7 +306,10 @@ namespace TestingSpareManagement.Controllers
             await command.ExecuteNonQueryAsync();
 
             TempData["SuccessMessage"] = "Connector deleted successfully.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new
+            {
+                pageNumber = Math.Max(1, pageNumber)
+            });
         }
 
         private async Task<(List<MasterConnector> Connectors, int TotalRecords)>
@@ -491,34 +504,40 @@ namespace TestingSpareManagement.Controllers
             return connectionString;
         }
 
-        private async Task LoadConnectorReport(MasterConnectorViewModel model)
+
+        private async Task LoadConnectorReport(
+            MasterConnectorViewModel model)
         {
-            int pageNumber = model.CurrentPage < 1 ? 1 : model.CurrentPage;
+            int pageNumber = model.CurrentPage < 1
+                ? 1
+                : model.CurrentPage;
 
-            int[] allowedPageSizes = { 10, 25, 50, 100 };
-
-            int pageSize = allowedPageSizes.Contains(model.PageSize)
-                ? model.PageSize
-                : 25;
+            const int pageSize = 15;
 
             model.CurrentPage = pageNumber;
             model.PageSize = pageSize;
 
-            var result = await GetMasterConnectors(pageNumber, pageSize);
+            var result = await GetMasterConnectors(
+                pageNumber,
+                pageSize);
 
             model.Connectors = result.Connectors;
             model.TotalRecords = result.TotalRecords;
 
-            if (model.TotalRecords > 0 && model.CurrentPage > model.TotalPages)
+            if (model.TotalRecords > 0 &&
+                model.CurrentPage > model.TotalPages)
             {
                 model.CurrentPage = model.TotalPages;
 
-                result = await GetMasterConnectors(model.CurrentPage, model.PageSize);
+                result = await GetMasterConnectors(
+                    model.CurrentPage,
+                    pageSize);
 
                 model.Connectors = result.Connectors;
                 model.TotalRecords = result.TotalRecords;
             }
         }
+
 
 
         private async Task LoadProjects(MasterConnectorViewModel model)

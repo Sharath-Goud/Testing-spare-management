@@ -56,6 +56,11 @@ namespace TestingSpareManagement.Controllers
             model.ShipmentStatus = model.ShipmentStatus?.Trim();
             model.Remarks = model.Remarks?.Trim();
 
+            var originSettings = GetOriginTaxAndCurrency(
+            model.PurchaseOriginRegion);
+
+            model.TaxPercent = originSettings.TaxPercent;
+
             if (!ModelState.IsValid)
             {
                 model.Projects = await GetProjectsFromDb();
@@ -309,10 +314,19 @@ namespace TestingSpareManagement.Controllers
                         appliedQuantity = Convert.ToInt32(result);
                     }
 
-                    // Update the PR/PO record.
-                    decimal subtotal = model.Quantity * model.UnitPrice;
-                    decimal taxAmount = subtotal * model.TaxPercent / 100m;
-                    decimal totalCost = subtotal + taxAmount;
+                    var originSettings = GetOriginTaxAndCurrency(
+                        model.PurchaseOriginRegion);
+
+                    model.TaxPercent = originSettings.TaxPercent;
+
+                    decimal subtotal =
+                        model.Quantity * model.UnitPrice;
+
+                    decimal taxAmount =
+                        subtotal * model.TaxPercent / 100m;
+
+                    decimal totalCost =
+                        subtotal + taxAmount;
 
                     const string updateQuery = @"
                 UPDATE dbo.PrPoTracker
@@ -504,12 +518,11 @@ namespace TestingSpareManagement.Controllers
                             affected = await connectorCommand.ExecuteNonQueryAsync();
                         }
 
-                        // If no connector matched, try Equipment Consumables.
                         if (affected == 0)
                         {
                             const string equipmentQuery = @"
-                                UPDATE dbo.EquipmentConsumables
-                                SET AvailableQty = AvailableQty + @Difference,
+                                UPDATE dbo.EquipmentConsumable
+                                SET AvailableQuantity = AvailableQuantity + @Difference,
                                     UnitPriceINR = CASE
                                         WHEN @IsINR = 1 THEN @UnitPrice
                                         ELSE UnitPriceINR
@@ -520,9 +533,10 @@ namespace TestingSpareManagement.Controllers
                                     END,
                                     ModifiedDate = GETDATE()
                                 WHERE ProjectCode = @ProjectCode
-                                  AND LTRIM(RTRIM(TestItem)) = LTRIM(RTRIM(@AssetTarget))
+                                  AND LTRIM(RTRIM(TestItemName)) =
+                                      LTRIM(RTRIM(@AssetTarget))
                                   AND IsActive = 1
-                                  AND AvailableQty + @Difference >= 0;";
+                                  AND AvailableQuantity + @Difference >= 0;";
 
                             using (SqlCommand equipmentCommand =
                                 new SqlCommand(equipmentQuery, connection, transaction))
@@ -538,12 +552,16 @@ namespace TestingSpareManagement.Controllers
 
                                 var equipmentPrice =
                                     equipmentCommand.Parameters.Add("@UnitPrice", SqlDbType.Decimal);
+
                                 equipmentPrice.Precision = 18;
                                 equipmentPrice.Scale = 2;
                                 equipmentPrice.Value = model.UnitPrice;
 
                                 equipmentCommand.Parameters.Add("@IsINR", SqlDbType.Bit)
                                     .Value = isINR;
+
+                                equipmentCommand.Parameters.Add("@IsCNY", SqlDbType.Bit)
+                                    .Value = isCNY;
 
                                 affected = await equipmentCommand.ExecuteNonQueryAsync();
                             }
@@ -1097,6 +1115,25 @@ namespace TestingSpareManagement.Controllers
             return descriptions;
         }
 
+        private static (decimal TaxPercent, string CurrencySymbol) GetOriginTaxAndCurrency(
+        string? origin)
+        {
+            string value = (origin ?? "").Trim();
 
+            if (value.Equals("China Purchase_CN",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return (13.00m, "¥");
+            }
+
+            if (value.Equals("India Purchase_IN",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return (18.00m, "₹");
+            }
+
+            // Fallback for other origins.
+            return (0.00m, "₹");
+        }
     }
 }

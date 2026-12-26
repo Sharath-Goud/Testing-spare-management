@@ -3,6 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using TestingSpareManagement.Data;
 using TestingSpareManagement.Models;
 using TestingSpareManagement.ViewModels;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace TestingSpareManagement.Controllers
 {
@@ -74,6 +77,7 @@ namespace TestingSpareManagement.Controllers
             return View();
         }
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
@@ -116,6 +120,7 @@ namespace TestingSpareManagement.Controllers
                 parameter.Value = employeeId;
                 parameter.DbType = System.Data.DbType.String;
                 parameter.Size = 50;
+
                 command.Parameters.Add(parameter);
 
                 int userId;
@@ -139,9 +144,10 @@ namespace TestingSpareManagement.Controllers
                     dbEmployeeId = reader["EmployeeId"].ToString() ?? "";
                     employeeName = reader["FullName"].ToString() ?? "";
                     storedPassword = reader["PasswordHash"].ToString() ?? "";
+
                     role = reader["Role"] == DBNull.Value
-                    ? ""
-                    : reader["Role"].ToString()?.Trim() ?? "";
+                        ? ""
+                        : reader["Role"].ToString()?.Trim() ?? "";
 
                     role = role.Equals("Admin", StringComparison.OrdinalIgnoreCase)
                         ? "Admin"
@@ -150,8 +156,11 @@ namespace TestingSpareManagement.Controllers
                             : "";
                 }
 
+                // PASSWORD VALIDATION
                 if (!string.Equals(
-                        password, storedPassword, StringComparison.Ordinal))
+                    password,
+                    storedPassword,
+                    StringComparison.Ordinal))
                 {
                     ModelState.AddModelError(
                         string.Empty,
@@ -160,10 +169,8 @@ namespace TestingSpareManagement.Controllers
                     return View(model);
                 }
 
-                if (!string.Equals(role, "Admin",
-                        StringComparison.OrdinalIgnoreCase) &&
-                    !string.Equals(role, "Employee",
-                        StringComparison.OrdinalIgnoreCase))
+                // ROLE VALIDATION
+                if (role != "Admin" && role != "Employee")
                 {
                     ModelState.AddModelError(
                         string.Empty,
@@ -172,12 +179,43 @@ namespace TestingSpareManagement.Controllers
                     return View(model);
                 }
 
-                // Save authenticated user details in Session.
+                // CLEAR PREVIOUS LOGIN
+                await HttpContext.SignOutAsync(
+                    CookieAuthenticationDefaults.AuthenticationScheme);
+
+                HttpContext.Session.Clear();
+
+                // SAVE SESSION DETAILS
                 HttpContext.Session.SetInt32("UserId", userId);
                 HttpContext.Session.SetString("EmployeeId", dbEmployeeId);
                 HttpContext.Session.SetString("EmployeeName", employeeName);
                 HttpContext.Session.SetString("Role", role);
 
+                // CREATE AUTHENTICATION CLAIMS
+                var claims = new List<Claim>
+                {
+                    new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
+                    new Claim(ClaimTypes.Name, dbEmployeeId),
+                    new Claim(ClaimTypes.Role, role)
+                };
+
+                var identity = new ClaimsIdentity(
+                    claims,
+                    CookieAuthenticationDefaults.AuthenticationScheme);
+
+                var principal = new ClaimsPrincipal(identity);
+
+                // CREATE AUTHENTICATION COOKIE
+                await HttpContext.SignInAsync(
+                    CookieAuthenticationDefaults.AuthenticationScheme,
+                    principal,
+                    new AuthenticationProperties
+                    {
+                        IsPersistent = true,
+                        AllowRefresh = true
+                    });
+
+                // REDIRECT TO DASHBOARD
                 return RedirectToAction("Index", "Dashboard");
             }
             catch (Exception)
@@ -197,6 +235,7 @@ namespace TestingSpareManagement.Controllers
                 }
             }
         }
+
 
         [HttpGet]
         public IActionResult ForgotPassword()

@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
@@ -46,6 +47,14 @@ namespace TestingSpareManagement.Models
 
         public List<string> TestingStations { get; set; }
             = new List<string>();
+
+        public int CurrentPage { get; set; } = 1;
+
+        public int PageSize { get; set; } = 10;
+
+        public int TotalRecords { get; set; }
+
+        public int TotalPages { get; set; }
     }
 
     public class EquipmentItem

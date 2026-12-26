@@ -1,662 +1,1570 @@
 ﻿
-.prpo-page-wrapper {
-    display: grid;
-    grid-template-columns: 350px minmax(0, 1fr);
-    align-items: start;
-    gap: 10px;
-    width: 100%;
-    height: auto !important;
-    min-height: 0;
-    max-height: none;
-    padding: 4px;
+* {
     box-sizing: border-box;
-    overflow: visible !important;
-    color: #1f2937;
-    font-family: Arial, Helvetica, sans-serif;
 }
 
-    .prpo-page-wrapper .prpo-form-panel,
-    .prpo-page-wrapper .prpo-ledger-panel {
-        min-width: 0;
-        background: #ffffff;
-        border: 1px solid #dce3ec;
-        border-radius: 11px;
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #1f2937;
+    background: #f5f7fb;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+button {
+    outline: none;
+}
+
+a {
+    text-decoration: none;
+}
+
+
+/* ================================================================
+   MAIN PAGE
+   ================================================================ */
+
+.prpo-page-wrapper {
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px 28px;
+    color: #1f2937;
+}
+
+
+/* ================================================================
+   MAIN REPORT CARD
+   ================================================================ */
+
+.prpo-report-card {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #dce3ec;
+    border-radius: 15px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+}
+
+
+/* ================================================================
+   REPORT HEADER
+   ================================================================ */
+
+.prpo-report-header {
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 14px 18px 14px 22px;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.prpo-title {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.prpo-title-icon {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: #ede9fe;
+    color: #7c3aed;
+    font-size: 17px;
+}
+
+.prpo-title h5 {
+    margin: 0;
+    color: #111827;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.prpo-title span {
+    display: block;
+    margin-top: 4px;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.prpo-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+
+/* ================================================================
+   ADD ITEM BUTTON
+   ================================================================ */
+
+.btn-add-prpo {
+    min-width: 118px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 8px;
+    background: #7c3aed;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(124, 58, 237, 0.18);
+    transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+    .btn-add-prpo:hover {
+        background: #6d28d9;
+        transform: translateY(-1px);
+        box-shadow: 0 7px 18px rgba(124, 58, 237, 0.25);
     }
 
-    .prpo-page-wrapper .prpo-form-panel {
-        height: auto !important;
-        min-height: 0;
-        max-height: none !important;
-        overflow: visible !important;
+    .btn-add-prpo:active {
+        transform: translateY(0);
     }
 
-    .prpo-page-wrapper .prpo-ledger-panel {
-        overflow: hidden;
+
+/* ================================================================
+   ALERTS
+   ================================================================ */
+
+.prpo-alerts {
+    width: 100%;
+}
+
+    .prpo-alerts:empty {
+        display: none;
     }
 
-    .prpo-page-wrapper .prpo-form-panel > h5,
-    .prpo-page-wrapper .prpo-ledger-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 10px;
-        min-height: 48px;
-        margin: 0;
-        padding: 10px 14px;
-        box-sizing: border-box;
-        background: #ffffff;
-        border-bottom: 1px solid #edf0f4;
-        color: #111827;
+    .prpo-alerts .alert {
+        margin: 10px 14px;
+        padding: 9px 12px;
+        border-radius: 7px;
+        font-size: 11px;
+        line-height: 1.5;
     }
 
-    .prpo-page-wrapper .prpo-form-panel > h5 {
-        justify-content: flex-start;
-        font-size: 15px;
-        font-weight: 700;
-    }
-
-        .prpo-page-wrapper .prpo-form-panel > h5 i,
-        .prpo-page-wrapper .prpo-ledger-header h5 i {
-            color: #7045d6;
+        .prpo-alerts .alert i {
+            margin-right: 5px;
         }
 
-    .prpo-page-wrapper .prpo-ledger-header h5 {
-        flex: 1 1 240px;
-        min-width: 0;
-        margin: 0;
-        font-size: 14px;
-        font-weight: 700;
-        line-height: 1.5;
-    }
-
-    .prpo-page-wrapper .alert {
-        margin: 10px 12px;
-        padding: 9px 12px !important;
-        border-radius: 7px;
-        font-size: 12px !important;
-        line-height: 1.5;
-    }
-
-    .prpo-page-wrapper .alert-success {
+    .prpo-alerts .alert-success {
         color: #047857;
         background: #ecfdf5;
         border: 1px solid #a7f3d0;
     }
 
-    .prpo-page-wrapper .alert-danger {
+    .prpo-alerts .alert-danger {
         color: #b91c1c;
         background: #fef2f2;
         border: 1px solid #fecaca;
     }
 
-    .prpo-page-wrapper .prpo-form-panel form {
-        height: auto !important;
-        min-height: 0;
-        max-height: none !important;
-        overflow: visible !important;
-        padding: 12px 14px 18px;
-        box-sizing: border-box;
+
+/* ================================================================
+   LEDGER HEADER
+   ================================================================ */
+
+.prpo-ledger-header {
+    min-height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 9px 12px;
+    background: #ffffff;
+    border-bottom: 1px solid #edf0f4;
+}
+
+    .prpo-ledger-header h5 {
+        flex: 1 1 280px;
+        min-width: 0;
+        margin: 0;
+        color: #111827;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
     }
 
-    .prpo-page-wrapper .form-group {
-        margin-bottom: 11px;
-    }
-
-        .prpo-page-wrapper .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            color: #374151;
-            font-size: 11px;
-            font-weight: 600;
-            line-height: 1.5;
+        .prpo-ledger-header h5 i {
+            margin-right: 5px;
+            color: #7045d6;
         }
 
-            .prpo-page-wrapper .form-group label i {
-                margin-right: 3px;
-                color: #7045d6;
-            }
+.prpo-ledger-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 7px;
+    min-width: 0;
+}
 
-    .prpo-page-wrapper .form-control-custom {
-        display: block;
-        width: 100%;
-        min-width: 0;
-        min-height: 35px;
-        padding: 7px 10px;
-        box-sizing: border-box;
+    .prpo-ledger-actions > span {
+        color: #64748b !important;
+        font-size: 10px !important;
+    }
+
+    .prpo-ledger-actions select {
+        min-height: 32px;
+        padding: 6px 8px;
         border: 1px solid #cbd5e1;
         border-radius: 6px;
         background: #f9fafb;
-        color: #1f2937;
-        font-family: inherit;
-        font-size: 12px;
-        transition: border-color 0.2s, box-shadow 0.2s;
+        color: #374151;
+        font-size: 10px;
+        outline: none;
+        cursor: pointer;
     }
 
-        .prpo-page-wrapper .form-control-custom:focus {
-            outline: none;
+        .prpo-ledger-actions select:focus {
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.08);
+        }
+
+
+/* ================================================================
+   EXPORT BUTTONS
+   ================================================================ */
+
+.btn-export-prpo {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+    .btn-export-prpo.excel {
+        border-color: #a7f3d0;
+        background: #ecfdf5;
+        color: #047857;
+    }
+
+        .btn-export-prpo.excel:hover {
+            background: #047857;
+            color: #ffffff;
+        }
+
+    .btn-export-prpo.pdf {
+        border-color: #fecaca;
+        background: #fef2f2;
+        color: #dc2626;
+    }
+
+        .btn-export-prpo.pdf:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+
+/* ================================================================
+   FILTER PANEL
+   ================================================================ */
+
+.prpo-filter-panel {
+    width: 100%;
+    padding: 10px 12px;
+    background: #ffffff;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.prpo-filter-title {
+    margin-bottom: 8px;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.prpo-filter-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+    .prpo-filter-row > label {
+        margin: 0;
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    .prpo-filter-row select {
+        min-width: 145px;
+        min-height: 34px;
+        padding: 6px 30px 6px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background-color: #ffffff;
+        color: #374151;
+        font-size: 10px;
+        outline: none;
+        cursor: pointer;
+    }
+
+        .prpo-filter-row select:focus {
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.08);
+        }
+
+.btn-filter-reset {
+    min-height: 34px;
+    padding: 6px 13px;
+    border: 1px solid #d0c4ec;
+    border-radius: 7px;
+    background: #f3efff;
+    color: #6d28d9;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+    .btn-filter-reset:hover {
+        background: #6f42c1;
+        color: #ffffff;
+    }
+
+
+/* ================================================================
+   TABLE CONTAINER
+   ================================================================ */
+
+.prpo-table-container {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 650px;
+    padding: 0 10px 12px;
+    background: #ffffff;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f8fafc;
+}
+
+
+    /* Chrome / Edge scrollbar */
+
+    .prpo-table-container::-webkit-scrollbar {
+        width: 8px;
+        height: 9px;
+    }
+
+    .prpo-table-container::-webkit-scrollbar-track {
+        background: #f8fafc;
+        border-radius: 10px;
+    }
+
+    .prpo-table-container::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+
+        .prpo-table-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+
+/* ================================================================
+   MAIN TABLE
+   ================================================================ */
+
+.prpo-table {
+    width: 100%;
+    /*
+       Important:
+       16 columns need enough space.
+       Do not reduce this too much.
+    */
+    min-width: 1700px;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: auto;
+    background: #ffffff;
+    font-size: 10px;
+}
+
+
+    /* ================================================================
+   TABLE HEADER
+   ================================================================ */
+
+    .prpo-table thead {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: #eef3f8;
+    }
+
+    .prpo-table th {
+        height: 38px;
+        padding: 0 10px;
+        border-top: 1px solid #dbe3ec;
+        border-bottom: 1px solid #cfd8e3;
+        background: #eef3f8;
+        color: #334155;
+        font-size: 9px;
+        font-weight: 800;
+        line-height: 1.2;
+        text-align: left;
+        vertical-align: middle;
+        white-space: nowrap;
+        text-transform: uppercase;
+        letter-spacing: 0.15px;
+    }
+
+
+    /* ================================================================
+   TABLE BODY
+   ================================================================ */
+
+    .prpo-table tbody tr {
+        background: #ffffff;
+        transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+        .prpo-table tbody tr:nth-child(even) {
+            background: #fbfcfe;
+        }
+
+        .prpo-table tbody tr:hover {
+            background: #f5f3ff;
+            box-shadow: inset 3px 0 0 #7c3aed;
+        }
+
+    .prpo-table td {
+        min-height: 46px;
+        padding: 10px 10px;
+        border-bottom: 1px solid #e5eaf0;
+        color: #475569;
+        font-size: 10px;
+        font-weight: 500;
+        line-height: 1.35;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+        .prpo-table td strong {
+            color: #334155;
+            font-weight: 800;
+        }
+
+
+        /* ================================================================
+   COLUMN WIDTHS
+   ================================================================ */
+
+
+        /* DATE */
+
+        .prpo-table th:nth-child(1),
+        .prpo-table td:nth-child(1) {
+            min-width: 100px;
+        }
+
+
+        /* SPARE ITEM */
+
+        .prpo-table th:nth-child(2),
+        .prpo-table td:nth-child(2) {
+            min-width: 205px;
+        }
+
+    .prpo-table .spare-item-name {
+        display: block;
+        max-width: 205px;
+        overflow: hidden;
+        color: #2563eb;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1.35;
+        text-overflow: ellipsis;
+    }
+
+
+    /* PR NUMBER */
+
+    .prpo-table th:nth-child(3),
+    .prpo-table td:nth-child(3) {
+        min-width: 135px;
+    }
+
+        .prpo-table td:nth-child(3) strong {
+            color: #334155;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+
+    /* PO STATUS */
+
+    .prpo-table th:nth-child(4),
+    .prpo-table td:nth-child(4) {
+        min-width: 135px;
+        text-align: center;
+    }
+
+
+    /* PROJECT */
+
+    .prpo-table th:nth-child(5),
+    .prpo-table td:nth-child(5) {
+        min-width: 85px;
+    }
+
+
+    /* ORIGIN */
+
+    .prpo-table th:nth-child(6),
+    .prpo-table td:nth-child(6) {
+        min-width: 145px;
+    }
+
+
+    /* BUYER */
+
+    .prpo-table th:nth-child(7),
+    .prpo-table td:nth-child(7) {
+        min-width: 125px;
+    }
+
+
+    /* VENDOR */
+
+    .prpo-table th:nth-child(8),
+    .prpo-table td:nth-child(8) {
+        min-width: 145px;
+    }
+
+
+    /* QTY */
+
+    .prpo-table th:nth-child(9),
+    .prpo-table td:nth-child(9) {
+        min-width: 65px;
+        text-align: center;
+    }
+
+    .prpo-table td:nth-child(9) {
+        color: #334155;
+        font-weight: 800;
+    }
+
+
+    /* UNIT PRICE */
+
+    .prpo-table th:nth-child(10),
+    .prpo-table td:nth-child(10) {
+        min-width: 105px;
+        text-align: right;
+    }
+
+
+    /* TOTAL COST */
+
+    .prpo-table th:nth-child(11),
+    .prpo-table td:nth-child(11) {
+        min-width: 125px;
+        text-align: right;
+    }
+
+        .prpo-table td:nth-child(11) strong {
+            color: #059669 !important;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+
+    /* SHIPMENT STATUS */
+
+    .prpo-table th:nth-child(12),
+    .prpo-table td:nth-child(12) {
+        min-width: 150px;
+        text-align: center;
+    }
+
+
+    /* SHIPMENT NUMBER */
+
+    .prpo-table th:nth-child(13),
+    .prpo-table td:nth-child(13) {
+        min-width: 130px;
+    }
+
+
+    /* DELIVERY DATE */
+
+    .prpo-table th:nth-child(14),
+    .prpo-table td:nth-child(14) {
+        min-width: 115px;
+        text-align: center;
+    }
+
+
+    /* REMARKS */
+
+    .prpo-table th:nth-child(15),
+    .prpo-table td:nth-child(15) {
+        min-width: 170px;
+        max-width: 230px;
+    }
+
+    .prpo-table td:nth-child(15) {
+        white-space: normal;
+        line-height: 1.4;
+    }
+
+
+    /* ACTIONS */
+
+    .prpo-table th:nth-child(16),
+    .prpo-table td:nth-child(16) {
+        min-width: 150px;
+        width: 150px;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+
+/* ================================================================
+   STATUS BADGES
+   ================================================================ */
+
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    max-width: 150px;
+    padding: 5px 9px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 8px;
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    word-break: normal;
+}
+
+
+/* PR */
+
+.badge-pr {
+    border-color: #d8c8ff;
+    background: #f3efff;
+    color: #6d28d9;
+}
+
+
+/* PO */
+
+.badge-po {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+
+/* Delivered */
+
+.badge-delivered {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    color: #047857;
+}
+
+
+/* Cancelled */
+
+.badge-cancelled {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+
+/* Customs */
+
+.badge-customs {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #92400e;
+}
+
+
+/* Transit */
+
+.badge-transit {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+
+/* ================================================================
+   ACTION BUTTONS
+   ================================================================ */
+
+.prpo-action-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 145px;
+    white-space: nowrap;
+}
+
+.btn-prpo-edit,
+.btn-prpo-del {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 62px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+
+/* EDIT */
+
+.btn-prpo-edit {
+    border: 1px solid #8b5cf6;
+    background: #ffffff;
+    color: #7c3aed;
+}
+
+    .btn-prpo-edit:hover {
+        background: #7c3aed;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+
+/* DELETE */
+
+.btn-prpo-del {
+    border: 1px solid #fda4af;
+    background: #ffffff;
+    color: #e11d48;
+}
+
+    .btn-prpo-del:hover {
+        background: #e11d48;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+
+/* ================================================================
+   EMPTY TABLE
+   ================================================================ */
+
+.prpo-empty {
+    padding: 45px 20px;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+}
+
+    .prpo-empty i {
+        display: block;
+        margin-bottom: 8px;
+        color: #a78bfa;
+        font-size: 25px;
+    }
+
+
+/* ================================================================
+   MODAL BACKDROP
+   ================================================================ */
+
+.prpo-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+    .prpo-modal.active {
+        display: flex;
+    }
+
+body.prpo-modal-open {
+    overflow: hidden;
+}
+
+
+/* ================================================================
+   MODAL DIALOG
+   ================================================================ */
+
+.prpo-modal-dialog {
+    width: min(960px, calc(100vw - 30px));
+    max-height: calc(100vh - 30px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #dce3ec;
+    border-radius: 18px;
+    box-shadow: 0 25px 70px rgba(15, 23, 42, 0.22);
+    animation: prpoModalIn 0.18s ease-out;
+}
+
+
+/* ================================================================
+   MODAL HEADER
+   ================================================================ */
+
+.prpo-modal-header {
+    min-height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 14px 22px;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    flex-shrink: 0;
+}
+
+.prpo-modal-title-wrap {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.prpo-modal-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #ede9fe;
+    color: #7c3aed;
+    font-size: 20px;
+}
+
+.prpo-modal-title-wrap h3 {
+    margin: 0;
+    color: #111827;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.prpo-modal-title-wrap span {
+    display: block;
+    margin-top: 4px;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.prpo-modal-close {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 18px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+    .prpo-modal-close:hover {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+
+/* ================================================================
+   MODAL BODY
+   ================================================================ */
+
+.prpo-modal-body {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 20px 22px 22px;
+    background: #ffffff;
+}
+
+
+    /* ================================================================
+   FORM
+   ================================================================ */
+
+    .prpo-modal-body #prpoForm {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 20px;
+        row-gap: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+
+        .prpo-modal-body #prpoForm > input[type="hidden"] {
+            display: none;
+        }
+
+        .prpo-modal-body #prpoForm > .form-group,
+        .prpo-modal-body #prpoForm > .prpo-form-group {
+            width: 100%;
+            min-width: 0;
+            margin: 0 0 15px;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+    .prpo-modal-body .form-group label {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        width: 100%;
+        margin: 0 0 7px;
+        color: #374151;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+        .prpo-modal-body .form-group label i {
+            margin-right: 0;
+            color: #7045d6;
+            font-size: 11px;
+        }
+
+
+    /* ================================================================
+   ALL FORM CONTROLS
+   ================================================================ */
+
+    .prpo-modal-body .form-control-custom {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        height: 45px;
+        padding: 0 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #334155;
+        font-size: 12px;
+        line-height: 1.2;
+        outline: none;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+
+        /* ================================================================
+   INPUT FOCUS
+   ================================================================ */
+
+        .prpo-modal-body .form-control-custom:focus {
             border-color: #7c3aed;
             background: #ffffff;
-            box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.1);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.10);
         }
 
-        .prpo-page-wrapper .form-control-custom::placeholder {
-            color: #9ca3af;
+
+        /* ================================================================
+   PLACEHOLDER
+   ================================================================ */
+
+        .prpo-modal-body .form-control-custom::placeholder {
+            color: #9aa8bd;
+            opacity: 1;
         }
 
-    .prpo-page-wrapper .text-danger {
+
+    /* ================================================================
+   SELECT
+   ================================================================ */
+
+    .prpo-modal-body select.form-control-custom {
+        cursor: pointer;
+        padding-right: 35px;
+    }
+
+
+    /* ================================================================
+   DATE INPUT
+   ================================================================ */
+
+    .prpo-modal-body input[type="date"].form-control-custom {
+        width: 100%;
+        height: 45px;
+        padding: 0 12px;
+        cursor: pointer;
+        color: #334155;
+    }
+
+        .prpo-modal-body
+        input[type="date"].form-control-custom::-webkit-calendar-picker-indicator {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+            .prpo-modal-body
+            input[type="date"].form-control-custom::-webkit-calendar-picker-indicator:hover {
+                opacity: 1;
+            }
+
+
+    /* ================================================================
+   NUMBER INPUT
+   ================================================================ */
+
+    .prpo-modal-body input[type="number"].form-control-custom {
+        text-align: left;
+    }
+
+
+    /* ================================================================
+   VALIDATION
+   ================================================================ */
+
+    .prpo-modal-body .text-danger {
         display: block;
         margin-top: 4px;
         color: #dc2626 !important;
         font-size: 10px;
+        line-height: 1.3;
     }
 
-    .prpo-page-wrapper .calendar-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-        margin-bottom: 8px;
-        padding: 8px;
-        border: 1px solid #dce3ec;
-        border-radius: 8px;
-        background: #f8fafc;
+
+    /* ================================================================
+   OLD LARGE CALENDAR
+   ---------------------------------------------------------------
+   IMPORTANT:
+   Even if the old calendar HTML is still inside the Razor file,
+   these rules completely hide it.
+   ================================================================ */
+
+    .prpo-modal-body .calendar-header,
+    .prpo-modal-body .calendar-grid,
+    .prpo-modal-body .day-label,
+    .prpo-modal-body .date-cell,
+    .prpo-modal-body .calendar-empty {
+        display: none !important;
     }
 
-        .prpo-page-wrapper .calendar-header span {
-            color: #4c1d95;
-            font-size: 12px;
-            font-weight: 700;
-            text-align: center;
-        }
 
-        .prpo-page-wrapper .calendar-header button {
-            padding: 5px 8px;
-            border: 1px solid #d0c4ec;
-            border-radius: 5px;
-            background: #e7e3f5;
-            color: #6f42c1;
-            font-family: inherit;
-            font-size: 10px;
-            font-weight: 600;
-            cursor: pointer;
-        }
+    /*
+   The actual RequisitionDate input remains visible.
+*/
 
-            .prpo-page-wrapper .calendar-header button:hover {
-                background: #6f42c1;
-                color: #ffffff;
-            }
-
-    .prpo-page-wrapper .calendar-grid {
-        display: grid;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
-        gap: 5px;
-        margin: 8px 0;
+    .prpo-modal-body #RequisitionDate {
+        display: block !important;
     }
 
-    .prpo-page-wrapper .day-label {
-        padding: 5px 0;
-        color: #64748b;
-        font-size: 10px;
-        font-weight: 700;
-        text-align: center;
+
+    /* ================================================================
+   NEW DROPDOWN INPUTS
+   ================================================================ */
+
+    .prpo-modal-body #projectNewInput,
+    .prpo-modal-body #poStatusNewInput,
+    .prpo-modal-body #originNewInput,
+    .prpo-modal-body #buyerNewInput,
+    .prpo-modal-body #shipmentStatusNewInput {
+        width: 100%;
+        margin-top: 7px !important;
     }
 
-    .prpo-page-wrapper .date-cell {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 0;
-        min-height: 31px;
-        padding: 4px 0;
-        box-sizing: border-box;
-        border: 1px solid #edf0f4;
-        border-radius: 6px;
-        background: #ffffff;
-        color: #374151;
-        font-size: 11px;
-        cursor: pointer;
-        transition: background 0.15s, color 0.15s;
-    }
 
-        .prpo-page-wrapper .date-cell:hover {
-            border-color: #a78bfa;
-            background: #f3efff;
-            color: #6d28d9;
-        }
+    /* ================================================================
+   TAX SUMMARY
+   ================================================================ */
 
-        .prpo-page-wrapper .date-cell.active {
-            border-color: #8054e8;
-            background: #8054e8;
-            color: #ffffff;
-            font-weight: 700;
-        }
-
-    .prpo-page-wrapper .tax-summary-box {
-        margin: 5px 0 12px;
-        padding: 11px 12px;
-        border: 1px solid #dce3ec;
-        border-radius: 8px;
+    .prpo-modal-body .tax-summary-box {
+        grid-column: 1 / -1;
+        width: 100%;
+        margin: 2px 0 15px;
+        padding: 12px 14px;
+        border: 1px solid #d9e2ec;
+        border-radius: 9px;
         background: #f8fafc;
         color: #374151;
         font-size: 11px;
         line-height: 1.6;
     }
 
-        .prpo-page-wrapper .tax-summary-box .label {
+
+        /* Tax label */
+
+        .prpo-modal-body .tax-summary-box .label {
             color: #64748b;
-            font-size: 11px;
+            font-size: 10px;
         }
 
-        .prpo-page-wrapper .tax-summary-box .value {
+
+        /* Tax values */
+
+        .prpo-modal-body .tax-summary-box .value {
+            float: right;
             color: #1f2937;
             font-weight: 700;
         }
 
-        .prpo-page-wrapper .tax-summary-box .total-line {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-top: 8px;
-            padding-top: 8px;
-            border-top: 1px solid #dce3ec;
-            color: #111827;
-            font-size: 13px;
-            font-weight: 700;
-        }
 
-    .prpo-page-wrapper #totalDisplay {
-        color: #059669;
-        font-weight: 700;
-    }
+    /* Applied tax */
 
-    .prpo-page-wrapper .btn-log-prpo,
-    .prpo-page-wrapper .btn-cancel-prpo {
-        display: block;
-        width: 100%;
-        min-height: 36px;
-        margin-top: 7px;
-        padding: 9px 12px;
-        box-sizing: border-box;
-        border: none;
-        border-radius: 6px;
-        color: #ffffff;
-        font-family: inherit;
-        font-size: 12px;
-        font-weight: 700;
-        text-align: center;
-        cursor: pointer;
-        transition: background 0.2s;
-    }
-
-    .prpo-page-wrapper .btn-log-prpo {
-        background: #8054e8;
-    }
-
-        .prpo-page-wrapper .btn-log-prpo:hover {
-            background: #6d3fd0;
-        }
-
-    .prpo-page-wrapper .btn-cancel-prpo {
-        background: #64748b;
-    }
-
-        .prpo-page-wrapper .btn-cancel-prpo:hover {
-            background: #475569;
-        }
-
-    .prpo-page-wrapper .prpo-ledger-actions {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 7px;
-        min-width: 0;
-    }
-
-        .prpo-page-wrapper .prpo-ledger-actions > span {
-            color: #64748b !important;
-            font-size: 11px !important;
-        }
-
-        .prpo-page-wrapper .prpo-ledger-actions select,
-        .prpo-page-wrapper #filterOrigin,
-        .prpo-page-wrapper #filterBuyer,
-        .prpo-page-wrapper #filterMonth,
-        .prpo-page-wrapper #filterStatus {
-            min-height: 32px;
-            max-width: 100%;
-            padding: 6px 8px;
-            box-sizing: border-box;
-            border: 1px solid #cbd5e1;
-            border-radius: 5px;
-            background: #f9fafb;
-            color: #374151;
-            font-family: inherit;
-            font-size: 10px;
-        }
-
-    .prpo-page-wrapper .btn-export-prpo {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        min-height: 32px;
-        padding: 6px 10px;
-        box-sizing: border-box;
-        border: 1px solid transparent;
-        border-radius: 5px;
-        font-family: inherit;
-        font-size: 10px;
-        font-weight: 700;
-        white-space: nowrap;
-        cursor: pointer;
-        transition: background 0.2s, color 0.2s;
-    }
-
-        .prpo-page-wrapper .btn-export-prpo.excel {
-            border-color: #a7f3d0;
-            background: #ecfdf5;
-            color: #047857;
-        }
-
-            .prpo-page-wrapper .btn-export-prpo.excel:hover {
-                background: #047857;
-                color: #ffffff;
-            }
-
-        .prpo-page-wrapper .btn-export-prpo.pdf {
-            border-color: #fecaca;
-            background: #fef2f2;
-            color: #dc2626;
-        }
-
-            .prpo-page-wrapper .btn-export-prpo.pdf:hover {
-                background: #dc2626;
-                color: #ffffff;
-            }
-
-    .prpo-page-wrapper .prpo-filter-panel {
-        padding: 10px;
-        border-bottom: 1px solid #edf0f4;
-        background: #ffffff;
-    }
-
-    .prpo-page-wrapper .prpo-filter-title {
-        margin-bottom: 8px;
-        color: #475569;
-        font-size: 11px;
-        font-weight: 700;
-    }
-
-    .prpo-page-wrapper .prpo-filter-row {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 7px;
-    }
-
-        .prpo-page-wrapper .prpo-filter-row label {
-            margin: 0;
-            color: #64748b;
-            font-size: 10px;
-            font-weight: 600;
-        }
-
-        .prpo-page-wrapper .prpo-filter-row select {
-            flex: 1 1 125px;
-            min-width: 100px;
-        }
-
-    .prpo-page-wrapper .btn-filter-reset {
-        min-height: 32px;
-        padding: 6px 12px;
-        border: 1px solid #d0c4ec;
-        border-radius: 5px;
-        background: #e7e3f5;
-        color: #6f42c1;
-        font-family: inherit;
-        font-size: 10px;
-        font-weight: 700;
-        cursor: pointer;
-    }
-
-        .prpo-page-wrapper .btn-filter-reset:hover {
-            background: #6f42c1;
-            color: #ffffff;
-        }
-
-    .prpo-page-wrapper .prpo-table-container {
-        width: 100%;
-        overflow-x: auto;
-        padding: 0 10px 10px;
-        box-sizing: border-box;
-    }
-
-    .prpo-page-wrapper .prpo-table {
-        width: 100%;
-        min-width: 1500px;
-        border-collapse: collapse;
-        font-size: 11px;
-    }
-
-        .prpo-page-wrapper .prpo-table thead {
-            background: #f1f5f9;
-        }
-
-        .prpo-page-wrapper .prpo-table th {
-            padding: 10px 8px;
-            border-bottom: 1px solid #dbe3ec;
-            color: #475569;
-            font-size: 9px;
-            font-weight: 700;
-            text-align: left;
-            white-space: nowrap;
-        }
-
-        .prpo-page-wrapper .prpo-table td {
-            padding: 9px 8px;
-            border-bottom: 1px solid #e2e8f0;
-            color: #374151;
-            vertical-align: middle;
-            white-space: nowrap;
-        }
-
-        .prpo-page-wrapper .prpo-table tbody tr {
-            transition: background 0.15s;
-        }
-
-            .prpo-page-wrapper .prpo-table tbody tr:hover {
-                background: #fafbff;
-            }
-
-        .prpo-page-wrapper .prpo-table td strong {
-            font-weight: 700;
-        }
-
-    .prpo-page-wrapper .badge-status {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        max-width: 190px;
-        padding: 5px 8px;
-        border: 1px solid transparent;
-        border-radius: 5px;
-        font-size: 9px;
-        font-weight: 700;
-        line-height: 1.4;
-        white-space: normal;
-    }
-
-    .prpo-page-wrapper .badge-pr {
-        border-color: #d0c4ec;
-        background: #f3efff;
-        color: #6d28d9;
-    }
-
-    .prpo-page-wrapper .badge-po {
-        border-color: #bfdbfe;
-        background: #dbeafe;
-        color: #1d4ed8;
-    }
-
-    .prpo-page-wrapper .badge-delivered {
-        border-color: #a7f3d0;
-        background: #dcfce7;
-        color: #15803d;
-    }
-
-    .prpo-page-wrapper .badge-cancelled {
-        border-color: #fecaca;
-        background: #fee2e2;
-        color: #dc2626;
-    }
-
-    .prpo-page-wrapper .badge-customs {
-        border-color: #fde68a;
-        background: #fef3c7;
-        color: #92400e;
-    }
-
-    .prpo-page-wrapper .badge-transit {
-        border-color: #bfdbfe;
-        background: #eff6ff;
-        color: #1d4ed8;
-    }
-
-    .prpo-page-wrapper .prpo-table th:last-child,
-    .prpo-page-wrapper .prpo-table td:last-child {
-        min-width: 85px;
-        width: 85px;
-        white-space: nowrap;
-    }
-
-    .prpo-page-wrapper .btn-prpo-del {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        min-width: 55px;
-        margin: 2px;
-        padding: 6px 8px;
-        border: 1px solid #f87171;
-        border-radius: 5px;
-        background: #ffffff;
-        color: #dc2626;
-        font-family: inherit;
+    .prpo-modal-body #appliedTaxLabel {
+        color: #64748b;
         font-size: 10px;
         font-weight: 600;
-        white-space: nowrap;
+    }
+
+
+    /* Total */
+
+    .prpo-modal-body .tax-summary-box .total-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 8px;
+        padding-top: 9px;
+        border-top: 1px solid #dce3ec;
+        color: #111827;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .prpo-modal-body #totalDisplay {
+        color: #059669 !important;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+
+    /* ================================================================
+   FORM ACTION BUTTONS
+   ================================================================ */
+
+    .prpo-modal-body #prpoForm > .btn-log-prpo,
+    .prpo-modal-body #prpoForm > .btn-cancel-prpo {
+        width: 100%;
+        min-height: 45px;
+        margin-top: 2px;
+        padding: 0 18px;
+        border: none;
+        border-radius: 9px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
         cursor: pointer;
-        transition: background 0.2s, color 0.2s;
+        transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
     }
 
-        .prpo-page-wrapper .btn-prpo-del:hover {
-            border-color: #dc2626;
-            background: #dc2626;
-            color: #ffffff;
-        }
 
-    .prpo-page-wrapper .prpo-empty {
-        padding: 35px 15px;
-        color: #94a3b8;
-        font-size: 12px;
-        text-align: center;
+    /* Save */
+
+    .prpo-modal-body #prpoForm > .btn-log-prpo {
+        grid-column: 1 / 2;
+        background: #7c3aed;
+        color: #ffffff;
+        box-shadow: 0 5px 14px rgba(124, 58, 237, 0.18);
     }
 
-        .prpo-page-wrapper .prpo-empty i {
-            display: block;
-            margin-bottom: 8px;
-            color: #a78bfa;
-            font-size: 24px;
+        .prpo-modal-body #prpoForm > .btn-log-prpo:hover {
+            background: #6d28d9;
+            transform: translateY(-1px);
+            box-shadow: 0 7px 18px rgba(124, 58, 237, 0.25);
         }
 
-@media (min-width: 1600px) {
-    .prpo-page-wrapper {
-        grid-template-columns: 440px minmax(0, 1fr);
+
+    /* Cancel */
+
+    .prpo-modal-body #prpoForm > .btn-cancel-prpo {
+        grid-column: 2 / 3;
+        background: #64748b;
+        color: #ffffff;
+    }
+
+        .prpo-modal-body #prpoForm > .btn-cancel-prpo:hover {
+            background: #475569;
+            transform: translateY(-1px);
+        }
+
+
+    /* ================================================================
+   MODAL SCROLLBAR
+   ================================================================ */
+
+    .prpo-modal-body::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .prpo-modal-body::-webkit-scrollbar-track {
+        background: #f8fafc;
+    }
+
+    .prpo-modal-body::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 8px;
+    }
+
+        .prpo-modal-body::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+
+/* ================================================================
+   MODAL ANIMATION
+   ================================================================ */
+
+@keyframes prpoModalIn {
+
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
     }
 }
 
-@media (max-width: 1300px) {
-    .prpo-page-wrapper {
-        grid-template-columns: 360px minmax(0, 1fr);
-    }
 
-        .prpo-page-wrapper .prpo-ledger-header {
-            align-items: flex-start;
-        }
-
-        .prpo-page-wrapper .prpo-ledger-actions {
-            flex: 1 1 100%;
-        }
-}
+/* ================================================================
+   RESPONSIVE - 1000px
+   ================================================================ */
 
 @media (max-width: 1000px) {
+
     .prpo-page-wrapper {
-        grid-template-columns: minmax(0, 1fr);
+        padding: 14px;
+    }
+
+    .prpo-report-header {
+        align-items: flex-start;
+    }
+
+    .prpo-ledger-header {
+        align-items: flex-start;
+    }
+
+    .prpo-ledger-actions {
+        flex: 1 1 100%;
+        justify-content: flex-start;
     }
 }
 
-@media (max-width: 600px) {
+
+/* ================================================================
+   RESPONSIVE - 800px
+   ================================================================ */
+
+@media (max-width: 800px) {
+
     .prpo-page-wrapper {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 10px;
-        padding: 2px;
+        padding: 10px;
     }
 
-        .prpo-page-wrapper .prpo-form-panel form {
-            padding: 10px;
+    .prpo-report-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 14px;
+    }
+
+    .prpo-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .prpo-ledger-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .prpo-modal-body #prpoForm {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .prpo-modal-body .tax-summary-box {
+        grid-column: 1;
+    }
+
+    .prpo-modal-body #prpoForm > .btn-log-prpo,
+    .prpo-modal-body #prpoForm > .btn-cancel-prpo {
+        grid-column: 1;
+    }
+}
+
+
+/* ================================================================
+   RESPONSIVE - 600px
+   ================================================================ */
+
+@media (max-width: 600px) {
+
+    .prpo-page-wrapper {
+        padding: 6px;
+    }
+
+    .prpo-report-card {
+        border-radius: 10px;
+    }
+
+    .prpo-title h5 {
+        font-size: 15px;
+    }
+
+    .prpo-title span {
+        font-size: 9px;
+    }
+
+    .prpo-ledger-header,
+    .prpo-filter-panel {
+        padding: 10px;
+    }
+
+    .prpo-ledger-actions {
+        width: 100%;
+        align-items: stretch;
+    }
+
+        .prpo-ledger-actions select,
+        .btn-export-prpo {
+            flex: 1 1 auto;
         }
 
-        .prpo-page-wrapper .prpo-ledger-header {
-            align-items: flex-start;
-            padding: 10px;
+    .prpo-filter-row {
+        align-items: stretch;
+    }
+
+        .prpo-filter-row > label {
+            flex: 1 1 100%;
         }
 
-        .prpo-page-wrapper .prpo-ledger-actions {
+        .prpo-filter-row select,
+        .btn-filter-reset {
+            flex: 1 1 100%;
             width: 100%;
         }
 
-        .prpo-page-wrapper .prpo-filter-row {
-            align-items: stretch;
-        }
-
-            .prpo-page-wrapper .prpo-filter-row select {
-                flex-basis: 100%;
-            }
-
-        .prpo-page-wrapper .calendar-grid {
-            gap: 3px;
-        }
-}
-
-.prpo-action-buttons {
-    white-space: nowrap;
-    min-width: 145px;
-}
-
-.btn-prpo-edit {
-    background: #eef2ff;
-    color: #4338ca;
-    border: 1px solid #c7d2fe;
-    border-radius: 6px;
-    padding: 8px 12px;
-    margin-right: 4px;
-    cursor: pointer;
-    font-size: 12px;
-}
-
-    .btn-prpo-edit:hover {
-        background: #4338ca;
-        color: #ffffff;
+    .prpo-modal {
+        padding: 8px;
     }
 
-/* Spare Item name in PR/PO report */
-.prpo-table .spare-item-name {
-    color: #873cff;
+    .prpo-modal-dialog {
+        width: 100%;
+        max-height: calc(100vh - 16px);
+        border-radius: 13px;
+    }
+
+    .prpo-modal-header {
+        min-height: 68px;
+        padding: 12px 14px;
+    }
+
+    .prpo-modal-body {
+        padding: 14px;
+    }
+
+    .prpo-modal-title-wrap h3 {
+        font-size: 16px;
+    }
+
+    .prpo-modal-title-wrap span {
+        font-size: 9px;
+    }
+
+    .prpo-modal-icon {
+        width: 38px;
+        height: 38px;
+        flex-basis: 38px;
+    }
+
+    .prpo-modal-close {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+    }
+
+    .prpo-table-container {
+        padding-left: 6px;
+        padding-right: 6px;
+    }
+
+    .prpo-table {
+        min-width: 1700px;
+    }
+}
+
+
+/* ================================================================
+   VERY SMALL SCREENS
+   ================================================================ */
+
+@media (max-width: 420px) {
+
+    .prpo-page-wrapper {
+        padding: 4px;
+    }
+
+    .prpo-modal-header {
+        padding: 10px 12px;
+    }
+
+    .prpo-modal-body {
+        padding: 12px;
+    }
+
+    .prpo-modal-title-wrap {
+        gap: 9px;
+    }
+
+        .prpo-modal-title-wrap h3 {
+            font-size: 15px;
+        }
+
+        .prpo-modal-title-wrap span {
+            font-size: 8px;
+        }
+
+    .prpo-modal-icon {
+        width: 35px;
+        height: 35px;
+        flex-basis: 35px;
+        font-size: 16px;
+    }
+
+    .prpo-modal-close {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+    }
+
+    .prpo-modal-body .form-group label {
+        font-size: 10px;
+    }
+
+    .prpo-modal-body .form-control-custom {
+        height: 42px;
+        font-size: 11px;
+    }
+}
+
+.prpo-modal-body #prpoForm > .prpo-form-group > label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    margin: 0 0 7px;
+    color: #374151;
+    font-size: 11px;
     font-weight: 700;
-    font-size: 13px;
-    display: inline-block;
-    line-height: 1.5;
+    line-height: 1.3;
+}
+
+    .prpo-modal-body #prpoForm > .prpo-form-group > label i {
+        color: #7045d6;
+        font-size: 11px;
+    }
+
+.prpo-modal-body #prpoForm .prpo-control {
+    display: block;
+    width: 100% !important;
+    height: 45px;
+    min-height: 45px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.2;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.prpo-modal-body #RequisitionDate::-webkit-calendar-picker-indicator {
+    width: 16px;
+    height: 16px;
+    margin-left: auto;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+    .prpo-modal-body #RequisitionDate::-webkit-calendar-picker-indicator:hover {
+        opacity: 1;
+    }
+
+.prpo-modal-body #RequisitionDate:focus {
+    border-color: #7c3aed;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.10);
 }

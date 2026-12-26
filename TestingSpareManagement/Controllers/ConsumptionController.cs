@@ -28,15 +28,12 @@ namespace TestingSpareManagement.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> DailyConsumption(
-            int pageNumber = 1,
-            int pageSize = 25,
-            string? filterDate = null)
+        public async Task<IActionResult> DailyConsumption(int pageNumber = 1, int pageSize = 15, string? filterDate = null)
         {
-            if (pageNumber < 1) pageNumber = 1;
+            if (pageNumber < 1)
+                pageNumber = 1;
 
-            int[] allowedPageSizes = { 10, 25, 50, 100 };
-            if (!allowedPageSizes.Contains(pageSize)) pageSize = 25;
+            pageSize = 15;
 
             var model = new DailyConsumptionViewModel
             {
@@ -49,7 +46,9 @@ namespace TestingSpareManagement.Controllers
             };
 
             model.AvailableDates = await GetDistinctConsumptionDates();
+
             var (records, totalRecords) = await GetDailyConsumptions(pageNumber, pageSize, filterDate);
+
             model.Consumptions = records;
             model.TotalRecords = totalRecords;
 
@@ -58,12 +57,11 @@ namespace TestingSpareManagement.Controllers
                 return RedirectToAction(nameof(DailyConsumption), new
                 {
                     pageNumber = model.TotalPages,
-                    pageSize = pageSize,
+                    pageSize = 15,
                     filterDate = filterDate
                 });
             }
 
-            // Load dropdown data
             model.ProjectCodes = await GetProjectCodes();
             model.EquipmentStations = await GetEquipmentStations();
             ViewBag.AssetTargets = await GetMasterConnectorDescriptions();
@@ -796,7 +794,7 @@ namespace TestingSpareManagement.Controllers
 
         private async Task ReloadViewModelData(DailyConsumptionViewModel model)
         {
-            var (records, totalRecords) = await GetDailyConsumptions(1, 25, null);
+            var (records, totalRecords) = await GetDailyConsumptions(1, 15, null);
             model.Consumptions = records;
             model.TotalRecords = totalRecords;
             model.AvailableDates = await GetDistinctConsumptionDates();

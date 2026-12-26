@@ -1,18 +1,22 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\2063905\\Desktop\\TestingSpareManagement\\",
+  "WorkspaceRootPath": "C:\\Users\\2063907\\source\\repos\\TestingSpareManagement\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{F4D9F457-BC97-4AA3-AEE7-939375F6840B}|TestingSpareManagement\\TestingSpareManagement.csproj|c:\\users\\2063905\\desktop\\testingsparemanagement\\testingsparemanagement\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
-      "RelativeMoniker": "D:0:0:{F4D9F457-BC97-4AA3-AEE7-939375F6840B}|TestingSpareManagement\\TestingSpareManagement.csproj|solutionrelative:testingsparemanagement\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+      "AbsoluteMoniker": "D:0:0:{F4D9F457-BC97-4AA3-AEE7-939375F6840B}|TestingSpareManagement\\TestingSpareManagement.csproj|c:\\users\\2063907\\source\\repos\\testingsparemanagement\\testingsparemanagement\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F4D9F457-BC97-4AA3-AEE7-939375F6840B}|TestingSpareManagement\\TestingSpareManagement.csproj|solutionrelative:testingsparemanagement\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F4D9F457-BC97-4AA3-AEE7-939375F6840B}|TestingSpareManagement\\TestingSpareManagement.csproj|c:\\users\\2063905\\desktop\\testingsparemanagement\\testingsparemanagement\\views\\budget\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{F4D9F457-BC97-4AA3-AEE7-939375F6840B}|TestingSpareManagement\\TestingSpareManagement.csproj|solutionrelative:testingsparemanagement\\views\\budget\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{F4D9F457-BC97-4AA3-AEE7-939375F6840B}|TestingSpareManagement\\TestingSpareManagement.csproj|c:\\users\\2063907\\source\\repos\\testingsparemanagement\\testingsparemanagement\\controllers\\accountcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F4D9F457-BC97-4AA3-AEE7-939375F6840B}|TestingSpareManagement\\TestingSpareManagement.csproj|solutionrelative:testingsparemanagement\\controllers\\accountcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F4D9F457-BC97-4AA3-AEE7-939375F6840B}|TestingSpareManagement\\TestingSpareManagement.csproj|c:\\users\\2063905\\desktop\\testingsparemanagement\\testingsparemanagement\\controllers\\budgetcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F4D9F457-BC97-4AA3-AEE7-939375F6840B}|TestingSpareManagement\\TestingSpareManagement.csproj|solutionrelative:testingsparemanagement\\controllers\\budgetcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{F4D9F457-BC97-4AA3-AEE7-939375F6840B}|TestingSpareManagement\\TestingSpareManagement.csproj|c:\\users\\2063907\\source\\repos\\testingsparemanagement\\testingsparemanagement\\controllers\\consumptioncontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F4D9F457-BC97-4AA3-AEE7-939375F6840B}|TestingSpareManagement\\TestingSpareManagement.csproj|solutionrelative:testingsparemanagement\\controllers\\consumptioncontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F4D9F457-BC97-4AA3-AEE7-939375F6840B}|TestingSpareManagement\\TestingSpareManagement.csproj|c:\\users\\2063907\\source\\repos\\testingsparemanagement\\testingsparemanagement\\views\\consumption\\dailyconsumption.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{F4D9F457-BC97-4AA3-AEE7-939375F6840B}|TestingSpareManagement\\TestingSpareManagement.csproj|solutionrelative:testingsparemanagement\\views\\consumption\\dailyconsumption.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     }
   ],
   "DocumentGroupContainers": [
@@ -25,46 +29,55 @@
           "SelectedChildIndex": 1,
           "Children": [
             {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "AccountController.cs",
+              "DocumentMoniker": "C:\\Users\\2063907\\source\\repos\\TestingSpareManagement\\TestingSpareManagement\\Controllers\\AccountController.cs",
+              "RelativeDocumentMoniker": "TestingSpareManagement\\Controllers\\AccountController.cs",
+              "ToolTip": "C:\\Users\\2063907\\source\\repos\\TestingSpareManagement\\TestingSpareManagement\\Controllers\\AccountController.cs",
+              "RelativeToolTip": "TestingSpareManagement\\Controllers\\AccountController.cs",
+              "ViewState": "AgIAALkAAAAAAAAAAAAgwNgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-26T08:36:49.903Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "site.css",
-              "DocumentMoniker": "C:\\Users\\2063905\\Desktop\\TestingSpareManagement\\TestingSpareManagement\\wwwroot\\css\\site.css",
-              "RelativeDocumentMoniker": "TestingSpareManagement\\wwwroot\\css\\site.css",
-              "ToolTip": "C:\\Users\\2063905\\Desktop\\TestingSpareManagement\\TestingSpareManagement\\wwwroot\\css\\site.css",
-              "RelativeToolTip": "TestingSpareManagement\\wwwroot\\css\\site.css",
-              "ViewState": "AgIAANQMAAAAAAAAAAAiwJQNAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
-              "WhenOpened": "2026-10-14T05:45:20.361Z",
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\2063907\\source\\repos\\TestingSpareManagement\\TestingSpareManagement\\Program.cs",
+              "RelativeDocumentMoniker": "TestingSpareManagement\\Program.cs",
+              "ToolTip": "C:\\Users\\2063907\\source\\repos\\TestingSpareManagement\\TestingSpareManagement\\Program.cs",
+              "RelativeToolTip": "TestingSpareManagement\\Program.cs",
+              "ViewState": "AgIAAHAAAAAAAAAAAAAAwHcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-26T08:27:21.513Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "DailyConsumption.cshtml",
+              "DocumentMoniker": "C:\\Users\\2063907\\source\\repos\\TestingSpareManagement\\TestingSpareManagement\\Views\\Consumption\\DailyConsumption.cshtml",
+              "RelativeDocumentMoniker": "TestingSpareManagement\\Views\\Consumption\\DailyConsumption.cshtml",
+              "ToolTip": "C:\\Users\\2063907\\source\\repos\\TestingSpareManagement\\TestingSpareManagement\\Views\\Consumption\\DailyConsumption.cshtml",
+              "RelativeToolTip": "TestingSpareManagement\\Views\\Consumption\\DailyConsumption.cshtml",
+              "ViewState": "AgIAAOgDAAAAAAAAAAAQwAAEAAAjAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-26T06:36:57.531Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 2,
-              "Title": "BudgetController.cs",
-              "DocumentMoniker": "C:\\Users\\2063905\\Desktop\\TestingSpareManagement\\TestingSpareManagement\\Controllers\\BudgetController.cs",
-              "RelativeDocumentMoniker": "TestingSpareManagement\\Controllers\\BudgetController.cs",
-              "ToolTip": "C:\\Users\\2063905\\Desktop\\TestingSpareManagement\\TestingSpareManagement\\Controllers\\BudgetController.cs",
-              "RelativeToolTip": "TestingSpareManagement\\Controllers\\BudgetController.cs",
-              "ViewState": "AgIAACwCAAAAAAAAAAAgwDACAAAOAAAAAAAAAA==",
+              "Title": "ConsumptionController.cs",
+              "DocumentMoniker": "C:\\Users\\2063907\\source\\repos\\TestingSpareManagement\\TestingSpareManagement\\Controllers\\ConsumptionController.cs",
+              "RelativeDocumentMoniker": "TestingSpareManagement\\Controllers\\ConsumptionController.cs",
+              "ToolTip": "C:\\Users\\2063907\\source\\repos\\TestingSpareManagement\\TestingSpareManagement\\Controllers\\ConsumptionController.cs",
+              "RelativeToolTip": "TestingSpareManagement\\Controllers\\ConsumptionController.cs",
+              "ViewState": "AgIAAGADAAAAAAAAAAAAwGwDAABEAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-14T05:33:18.356Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "Index.cshtml",
-              "DocumentMoniker": "C:\\Users\\2063905\\Desktop\\TestingSpareManagement\\TestingSpareManagement\\Views\\Budget\\Index.cshtml",
-              "RelativeDocumentMoniker": "TestingSpareManagement\\Views\\Budget\\Index.cshtml",
-              "ToolTip": "C:\\Users\\2063905\\Desktop\\TestingSpareManagement\\TestingSpareManagement\\Views\\Budget\\Index.cshtml",
-              "RelativeToolTip": "TestingSpareManagement\\Views\\Budget\\Index.cshtml",
-              "ViewState": "AgIAAGcBAAAAAAAAAAAYwHUBAAAJAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-10-14T05:32:33.901Z",
+              "WhenOpened": "2026-12-26T06:36:47.636Z",
               "EditorCaption": ""
             }
           ]
