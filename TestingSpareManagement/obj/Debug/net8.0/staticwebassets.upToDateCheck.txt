@@ -75,6 +75,7 @@ wwwroot\uploads\connectors\58c6255f8f2442f196d001f89faca4b1.png
 wwwroot\uploads\connectors\63332f68e0984087ac5343b72333852f.png
 wwwroot\uploads\connectors\704903a3d4a04d2f8489e9f571b8b6d1.png
 wwwroot\uploads\connectors\8f153ca3bc8b484f9cdd5ad4bf6b6058.png
+wwwroot\uploads\connectors\babae7298bd048b194ab9114b0a6a62f.png
 wwwroot\uploads\connectors\cac14fd6baed4aabac4dc35361fccda1.png
 wwwroot\uploads\connectors\d1c475ad25cd4bf5b97c2dbcb9600290.png
 wwwroot\uploads\connectors\d4ed4958d2ec4b33b335fe4020de3193.png

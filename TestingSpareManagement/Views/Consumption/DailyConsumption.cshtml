@@ -392,7 +392,7 @@
                   class="consumption-form-grid">
 
                 @Html.AntiForgeryToken()
-
+                <div asp-validation-summary="All" class="text-danger" style="grid-column:1/-1;"></div>
                 <input type="hidden" asp-for="Id" id="editId" />
 
 
@@ -403,30 +403,6 @@
                         <i class="fa-solid fa-calendar-days"></i>
                         Select Consumption Date
                     </label>
-
-                    @* <div class="calendar-widget">
-
-                        <div class="cal-header">
-
-                            <button type="button"
-                                    onclick="changeCalendarMonth(-1)">
-                                ◀ Prev
-                            </button>
-
-                            <span id="calTitle">
-                                @Model.SelectedDate.ToString("MMMM yyyy")
-                            </span>
-
-                            <button type="button"
-                                    onclick="changeCalendarMonth(1)">
-                                Next ▶
-                            </button>
-
-                        </div>
-
-                        <div class="cal-grid" id="calCells"></div>
-
-                    </div> *@
 
                     <input asp-for="SelectedDate"
                            type="date"
@@ -718,7 +694,7 @@
 
             const driSelect = document.getElementById('driSelect');
 
-            if (sessionUser && driSelect) {
+            if (sessionUser && driSelect && !driSelect.value) {
 
                 for (let opt of driSelect.options) {
 
@@ -901,7 +877,7 @@
 
             form.reset();
 
-            document.getElementById('editId').value = '';
+            document.getElementById('editId').value = '0';
 
             document.getElementById('submitBtn').innerHTML =
                 '<i class="fa-solid fa-floppy-disk"></i> Save Consumption';

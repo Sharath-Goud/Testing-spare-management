@@ -1212,3 +1212,154 @@ body.purchase-history-open {
             border-color: #7c3aed;
             box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
         }
+
+
+/* =========================================
+   MASTER CONNECTOR - PAGINATION DESIGN
+========================================= */
+
+.mc-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 20px 12px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+/* Back and Next buttons */
+
+.mc-page-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 0 8px;
+    color: #64748b;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+    .mc-page-nav:hover {
+        color: #4f46e5;
+        background: #f1f0ff;
+        text-decoration: none;
+    }
+
+    .mc-page-nav.disabled {
+        color: #b8bdc7;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+.mc-arrow {
+    font-size: 19px;
+    line-height: 1;
+    font-weight: 400;
+}
+
+/* Page number container */
+
+.mc-page-numbers {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+/* Individual page numbers */
+
+.mc-page-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 34px;
+    padding: 0;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+    .mc-page-number:hover {
+        background: #f1f0ff;
+        color: #4f46e5;
+        border-color: #e3e0ff;
+        text-decoration: none;
+    }
+
+    /* Active page */
+
+    .mc-page-number.active {
+        background: #5145cd;
+        color: #ffffff;
+        border-color: #5145cd;
+        font-weight: 600;
+        box-shadow: 0 2px 5px rgba(81, 69, 205, 0.20);
+    }
+
+        .mc-page-number.active:hover {
+            background: #4338b5;
+            border-color: #4338b5;
+            color: #ffffff;
+        }
+
+/* Ellipsis */
+
+.mc-page-dots {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 34px;
+    color: #94a3b8;
+    font-size: 14px;
+    letter-spacing: 1px;
+    user-select: none;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 480px) {
+
+    .mc-pagination {
+        gap: 4px;
+        padding: 15px 5px;
+    }
+
+    .mc-page-numbers {
+        gap: 2px;
+    }
+
+    .mc-page-number {
+        width: 27px;
+        height: 32px;
+        font-size: 12px;
+    }
+
+    .mc-page-nav {
+        gap: 2px;
+        padding: 0 4px;
+        font-size: 12px;
+    }
+
+    .mc-page-dots {
+        width: 15px;
+    }
+}

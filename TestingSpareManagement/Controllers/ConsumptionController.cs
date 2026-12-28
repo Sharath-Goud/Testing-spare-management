@@ -123,9 +123,15 @@ namespace TestingSpareManagement.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> LogUsage(DailyConsumptionViewModel model)
         {
-            // ✅ Safety net — default shift if empty
             if (string.IsNullOrWhiteSpace(model.WorkingShift))
                 model.WorkingShift = "Shift-A (Day Shift)";
+
+            // These are not required user input when adding a record
+            string[] ignore = { "Id", "Brand", "PartNumber", "FilterDate", "AvailableDates",
+                        "Consumptions", "ProjectCodes", "EquipmentStations",
+                        "DriEngineers", "LineTargets" };
+            foreach (var key in ignore)
+                ModelState.Remove(key);
 
             if (!ModelState.IsValid)
             {
@@ -133,68 +139,40 @@ namespace TestingSpareManagement.Controllers
                 return View("DailyConsumption", model);
             }
 
-            string connectionString = GetConnectionString();
-            using SqlConnection connection = new SqlConnection(connectionString);
-
-            decimal? unitCostINR =
-    await GetUnitCostFromMaster(
-        model.SpareDetails,
-        connectionString);
-
-            decimal exchangeRate = 0m;
-            decimal? unitCostCNY = null;
-
-            if (unitCostINR.HasValue)
+            try
             {
-                var exchangeResult =
-                    await _exchangeRateService.GetInrToCnyRateAsync(
-                        model.SelectedDate);
+                using SqlConnection connection = new SqlConnection(GetConnectionString());
+                using SqlCommand command = new SqlCommand("dbo.InsertDailyConsumption", connection);
+                command.CommandType = CommandType.StoredProcedure;
 
-                exchangeRate = exchangeResult.Rate;
+                command.Parameters.Add("@ConsumptionDate", SqlDbType.Date).Value = model.SelectedDate;
+                command.Parameters.Add("@WorkingShift", SqlDbType.NVarChar, 50).Value = model.WorkingShift;
+                command.Parameters.Add("@ProjectCode", SqlDbType.NVarChar, 50).Value = model.ProjectCode;
+                command.Parameters.Add("@SpareDetails", SqlDbType.NVarChar, 100).Value = model.SpareDetails;
+                command.Parameters.Add("@Brand", SqlDbType.NVarChar, 100).Value =
+                    string.IsNullOrWhiteSpace(model.Brand) ? DBNull.Value : model.Brand.Trim();
+                command.Parameters.Add("@PartNumber", SqlDbType.NVarChar, 100).Value =
+                    string.IsNullOrWhiteSpace(model.PartNumber) ? DBNull.Value : model.PartNumber.Trim();
+                command.Parameters.Add("@EquipmentStation", SqlDbType.NVarChar, 50).Value = model.EquipmentStation;
+                command.Parameters.Add("@QuantityUsed", SqlDbType.Int).Value = model.QuantityUsed;
+                command.Parameters.Add("@LineTarget", SqlDbType.NVarChar, 50).Value = model.LineTarget;
+                command.Parameters.Add("@DriEngineer", SqlDbType.NVarChar, 100).Value = model.DriEngineer;
+                command.Parameters.Add("@CreatedBy", SqlDbType.NVarChar, 100).Value =
+                    HttpContext.Session.GetString("EmployeeName") ?? "System";
+                // Unit costs are not sent: your procedure reads them from the master tables
 
-                unitCostCNY =
-                    Math.Round(
-                        unitCostINR.Value * exchangeRate,
-                        4,
-                        MidpointRounding.AwayFromZero);
+                await connection.OpenAsync();
+                await command.ExecuteNonQueryAsync();
+
+                TempData["SuccessMessage"] = "Usage entry logged successfully!";
+                return RedirectToAction(nameof(DailyConsumption));
             }
-
-            using SqlCommand command = new SqlCommand("dbo.InsertDailyConsumption", connection);
-            command.CommandType = CommandType.StoredProcedure;
-
-            command.Parameters.Add("@ConsumptionDate", SqlDbType.Date).Value = model.SelectedDate;
-            command.Parameters.Add("@WorkingShift", SqlDbType.NVarChar, 50).Value = model.WorkingShift;
-            command.Parameters.Add("@ProjectCode", SqlDbType.NVarChar, 50).Value = model.ProjectCode;
-            command.Parameters.Add("@SpareDetails", SqlDbType.NVarChar, 100).Value = model.SpareDetails;
-            command.Parameters.Add("@EquipmentStation", SqlDbType.NVarChar, 50).Value = model.EquipmentStation;
-            command.Parameters.Add("@Brand", SqlDbType.NVarChar, 100).Value =
-                string.IsNullOrWhiteSpace(model.Brand)
-                ? DBNull.Value
-                : model.Brand.Trim();
-
-            command.Parameters.Add("@PartNumber", SqlDbType.NVarChar, 100).Value =
-                string.IsNullOrWhiteSpace(model.PartNumber)
-                    ? DBNull.Value
-                    : model.PartNumber.Trim();
-            command.Parameters.Add("@QuantityUsed", SqlDbType.Int).Value = model.QuantityUsed;
-            command.Parameters.Add("@LineTarget", SqlDbType.NVarChar, 50).Value = model.LineTarget;
-            command.Parameters.Add("@DriEngineer", SqlDbType.NVarChar, 100).Value = model.DriEngineer;
-
-            command.Parameters.Add("@UnitCostINR", SqlDbType.Decimal).Value =
-                unitCostINR.HasValue ? unitCostINR.Value : DBNull.Value;
-            command.Parameters.Add("@UnitCostCNY", SqlDbType.Decimal).Value =
-    unitCostCNY.HasValue
-        ? unitCostCNY.Value
-        : DBNull.Value;
-
-            command.Parameters.Add("@CreatedBy", SqlDbType.NVarChar, 100).Value =
-                HttpContext.Session.GetString("EmployeeName") ?? "System";
-
-            await connection.OpenAsync();
-            await command.ExecuteNonQueryAsync();
-
-            TempData["SuccessMessage"] = "Usage entry logged successfully!";
-            return RedirectToAction(nameof(DailyConsumption));
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", "Not saved: " + ex.Message);
+                await ReloadViewModelData(model);
+                return View("DailyConsumption", model);
+            }
         }
 
 
@@ -794,14 +772,18 @@ namespace TestingSpareManagement.Controllers
 
         private async Task ReloadViewModelData(DailyConsumptionViewModel model)
         {
+            model.CurrentPage = 1;
+            model.PageSize = 15;
+
             var (records, totalRecords) = await GetDailyConsumptions(1, 15, null);
             model.Consumptions = records;
             model.TotalRecords = totalRecords;
             model.AvailableDates = await GetDistinctConsumptionDates();
             model.ProjectCodes = await GetProjectCodes();
             model.EquipmentStations = await GetEquipmentStations();
-            //model.DriEngineers = await GetDriEngineers();
+            model.DriEngineers = await GetDriEngineers();
             model.LineTargets = await GetLineTargets();
+            ViewBag.AssetTargets = await GetMasterConnectorDescriptions();
         }
 
 

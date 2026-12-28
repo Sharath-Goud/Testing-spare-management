@@ -1568,3 +1568,369 @@ body.prpo-modal-open {
     background: #ffffff;
     box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.10);
 }
+
+
+/* =====================================================
+   PR PO PAGINATION
+   ===================================================== */
+
+.prpo-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+    padding: 16px 12px;
+    background: #ffffff;
+    border-top: 1px solid #edf0f4;
+}
+
+.prpo-page-btn {
+    min-width: 30px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 9px;
+    border: none;
+    border-radius: 5px;
+    background: #f0efff;
+    color: #5145a5;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .prpo-page-btn:hover:not(:disabled) {
+        background: #ddd8ff;
+        color: #5b21b6;
+    }
+
+    .prpo-page-btn.active {
+        background: #6747d5;
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(103, 71, 213, 0.2);
+    }
+
+    .prpo-page-btn:disabled,
+    .prpo-page-btn.disabled {
+        background: transparent;
+        color: #9ca3af;
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+
+.prpo-page-dots {
+    padding: 0 3px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* SERIAL NUMBER COLUMN */
+
+.prpo-table th:first-child,
+.prpo-table td:first-child {
+    min-width: 55px;
+    width: 55px;
+    text-align: center;
+}
+
+.prpo-table td.prpo-serial-number {
+    color: #7045d6;
+    font-weight: 800;
+}
+
+
+/* ============================================================
+   PR & PO TRACKER - PROFESSIONAL RESPONSIVE TABLE
+   ============================================================ */
+
+.prpo-page-wrapper {
+    width: 100%;
+    max-width: 100%;
+    padding: 12px 14px;
+    overflow-x: hidden;
+}
+
+.prpo-report-card {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.prpo-table-container {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 650px;
+    padding: 0 8px 10px;
+}
+
+/* Main table */
+
+#prpoTable {
+    width: 100%;
+    min-width: 1400px;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 10px;
+}
+
+    /* Correct column widths - 17 columns */
+
+    #prpoTable th:nth-child(1),
+    #prpoTable td:nth-child(1) {
+        width: 3%;
+    }
+
+    #prpoTable th:nth-child(2),
+    #prpoTable td:nth-child(2) {
+        width: 6%;
+    }
+
+    #prpoTable th:nth-child(3),
+    #prpoTable td:nth-child(3) {
+        width: 10%;
+    }
+
+    #prpoTable th:nth-child(4),
+    #prpoTable td:nth-child(4) {
+        width: 7%;
+    }
+
+    #prpoTable th:nth-child(5),
+    #prpoTable td:nth-child(5) {
+        width: 6%;
+    }
+
+    #prpoTable th:nth-child(6),
+    #prpoTable td:nth-child(6) {
+        width: 4%;
+    }
+
+    #prpoTable th:nth-child(7),
+    #prpoTable td:nth-child(7) {
+        width: 6%;
+    }
+
+    #prpoTable th:nth-child(8),
+    #prpoTable td:nth-child(8) {
+        width: 5%;
+    }
+
+    #prpoTable th:nth-child(9),
+    #prpoTable td:nth-child(9) {
+        width: 6%;
+    }
+
+    #prpoTable th:nth-child(10),
+    #prpoTable td:nth-child(10) {
+        width: 3%;
+    }
+
+    #prpoTable th:nth-child(11),
+    #prpoTable td:nth-child(11) {
+        width: 5%;
+    }
+
+    #prpoTable th:nth-child(12),
+    #prpoTable td:nth-child(12) {
+        width: 6%;
+    }
+
+    #prpoTable th:nth-child(13),
+    #prpoTable td:nth-child(13) {
+        width: 7%;
+    }
+
+    #prpoTable th:nth-child(14),
+    #prpoTable td:nth-child(14) {
+        width: 6%;
+    }
+
+    #prpoTable th:nth-child(15),
+    #prpoTable td:nth-child(15) {
+        width: 6%;
+    }
+
+    #prpoTable th:nth-child(16),
+    #prpoTable td:nth-child(16) {
+        width: 6%;
+    }
+
+    #prpoTable th:nth-child(17),
+    #prpoTable td:nth-child(17) {
+        width: 8%;
+    }
+
+    /* Header */
+
+    #prpoTable th {
+        height: 42px;
+        padding: 7px 5px;
+        font-size: 9px;
+        font-weight: 800;
+        text-align: center;
+        vertical-align: middle;
+        white-space: normal;
+        line-height: 1.25;
+        background: #eef3f8;
+        color: #334155;
+        overflow-wrap: anywhere;
+    }
+
+    /* Body cells */
+
+    #prpoTable td {
+        padding: 10px 5px;
+        font-size: 9px;
+        line-height: 1.4;
+        vertical-align: middle;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        min-width: 0;
+    }
+
+    /* Spare item */
+
+    #prpoTable .spare-item-name {
+        display: block;
+        width: 100%;
+        max-width: none;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-overflow: clip;
+    }
+
+    /* PR number */
+
+    #prpoTable td:nth-child(4) {
+        overflow-wrap: anywhere;
+        font-size: 9px;
+    }
+
+    /* Project, Origin, Buyer and Vendor */
+
+    #prpoTable td:nth-child(6),
+    #prpoTable td:nth-child(7),
+    #prpoTable td:nth-child(8),
+    #prpoTable td:nth-child(9) {
+        font-size: 9px;
+    }
+
+    /* Quantity and price */
+
+    #prpoTable td:nth-child(10),
+    #prpoTable td:nth-child(11),
+    #prpoTable td:nth-child(12) {
+        font-size: 9px;
+        white-space: nowrap;
+    }
+
+    /* Status badges */
+
+    #prpoTable .badge-status {
+        display: inline-flex;
+        width: 100%;
+        max-width: 105px;
+        min-height: 27px;
+        padding: 5px 4px;
+        font-size: 8px;
+        line-height: 1.25;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    /* Shipment number and remarks */
+
+    #prpoTable td:nth-child(14),
+    #prpoTable td:nth-child(16) {
+        font-size: 9px;
+        overflow-wrap: anywhere;
+    }
+
+    /* Action buttons */
+
+    #prpoTable td:nth-child(17) {
+        white-space: nowrap;
+    }
+
+    #prpoTable .prpo-action-buttons {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        padding-left: 3px;
+        padding-right: 3px;
+    }
+
+    #prpoTable .btn-prpo-edit,
+    #prpoTable .btn-prpo-del {
+        min-width: 45px;
+        width: 48%;
+        height: 29px;
+        padding: 0 3px;
+        gap: 3px;
+        font-size: 8px;
+    }
+
+    /* Serial number */
+
+    #prpoTable td:nth-child(1) {
+        color: #7045d6;
+        font-weight: 800;
+    }
+
+    /* Row appearance */
+
+    #prpoTable tbody tr {
+        height: auto;
+    }
+
+        #prpoTable tbody tr:hover {
+            background: #f5f3ff;
+        }
+
+/* Responsive desktop */
+
+@media (min-width: 1200px) {
+    #prpoTable {
+        min-width: 1400px;
+    }
+}
+
+/* Laptop and smaller screens */
+
+@media (max-width: 1199px) {
+    .prpo-table-container {
+        overflow-x: auto;
+    }
+
+    #prpoTable {
+        min-width: 1400px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .prpo-page-wrapper {
+        padding: 5px;
+    }
+
+    .prpo-table-container {
+        padding: 0 4px 8px;
+    }
+
+    #prpoTable {
+        min-width: 1400px;
+    }
+}

@@ -1,6 +1,6 @@
 wwwroot\css\site.css
-wwwroot\css\daily-consumption.css
-wwwroot\css\equipment-consumables.css
+wwwroot\css\prpo-tracker.css
+wwwroot\css\material-request.css
 wwwroot\favicon.ico
 wwwroot\images\Foxlink-logo.png
 wwwroot\js\dashboard.js
@@ -68,8 +68,8 @@ wwwroot\uploads\connectors\63332f68e0984087ac5343b72333852f.png
 wwwroot\uploads\connectors\d4ed4958d2ec4b33b335fe4020de3193.png
 wwwroot\uploads\equipment\02b0e8e6654f494aa7495294f0261fc7.png
 wwwroot\css\master-connector.css
-wwwroot\css\material-request.css
-wwwroot\css\prpo-tracker.css
+wwwroot\css\equipment-consumables.css
+wwwroot\css\daily-consumption.css
 wwwroot\css\profile-settings.css
 wwwroot\css\dashboard.css
 wwwroot\uploads\equipment\ff84e52b38454c4aa3827adaeae470b2.png
@@ -91,3 +91,4 @@ wwwroot\uploads\equipment\e90c280cb25445349a1550940994f4c2.png
 wwwroot\uploads\equipment\da73913f70924664b85de83cd41d3574.png
 wwwroot\uploads\equipment\aa217df7dd454bb8bab8c9ccd301e509.png
 wwwroot\uploads\equipment\cbc4020cb227470fa307477653890de7.png
+wwwroot\uploads\connectors\babae7298bd048b194ab9114b0a6a62f.png
