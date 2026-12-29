@@ -733,102 +733,18 @@
             document.body.appendChild(form);
             form.submit();
         }
+        // Downloads the report created by the server (no print window)
+        function downloadReport(url) {
+            const search = document.getElementById('matrixSearchInput').value.trim();
+            window.location.href = search ? url + '?search=' + encodeURIComponent(search) : url;
+        }
         function exportToExcel() {
-            const table = document.getElementById('equipmentTable');
-            const dataRows = table.querySelectorAll('tbody tr');
-            if (dataRows.length === 0 || (dataRows.length === 1 && dataRows[0].querySelector('.matrix-empty'))) {
-                alert('No data to export.');
-                return;
-            }
-            const headers = ['PROJECT', 'TEST ITEM', 'ASSIGNED EQUIPMENT',
-                'STORAGE LOCATION', 'AVAILABLE QTY', 'ALERT MIN',
-                'UNIT PRICE INR', 'UNIT PRICE RMB', 'SPEC CYCLES', 'STATUS'];
-            let csv = headers.map(h => '"' + h + '"').join(',') + '\n';
-            dataRows.forEach(row => {
-                if (row.querySelector('.matrix-empty')) return;
-                const cells = row.querySelectorAll('td');
-                const rowData = [];
-                cells.forEach((cell, index) => {
-                    if (index === 0 || index === cells.length - 1) return;
-                    let text = cell.innerText.trim().replace(/\s+/g, ' ');
-                    text = text.replace(/"/g, '""');
-                    rowData.push('"' + text + '"');
-                });
-                if (rowData.length > 0) {
-                    csv += rowData.join(',') + '\n';
-                }
-            });
-            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = 'Equipment_Consumables_' + new Date().toISOString().slice(0, 10) + '.csv';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            downloadReport('@Url.Action("ExportExcel", "Equipment")');
         }
         function exportToPdf() {
-            const table = document.getElementById('equipmentTable');
-            const dataRows = table.querySelectorAll('tbody tr');
-            if (dataRows.length === 0 || (dataRows.length === 1 && dataRows[0].querySelector('.matrix-empty'))) {
-                alert('No data to export.');
-                return;
-            }
-            const printWindow = window.open('', '_blank');
-            let html = '';
-            html += '<html><head>';
-            html += '<title>Equipment Consumables - ' + new Date().toLocaleDateString() + '</title>';
-            html += '<style>';
-            html += 'body { font-family: Arial, sans-serif; padding: 20px; }';
-            html += 'h2 { color: #6f42c1; margin-bottom: 5px; }';
-            html += 'p { font-size: 11px; color: #666; margin-bottom: 20px; }';
-            html += 'table { width: 100%; border-collapse: collapse; font-size: 10px; }';
-            html += 'th { background: #6f42c1; color: white; padding: 8px 6px; text-align: left; border: 1px solid #ccc; font-weight: 700; }';
-            html += 'td { padding: 8px 6px; border: 1px solid #ddd; vertical-align: middle; }';
-            html += 'tr:nth-child(even) { background: #fafafa; }';
-            html += '</style>';
-            html += '</head><body>';
-            html += '<h2>Equipment Consumables Matrix</h2>';
-            html += '<p>Generated: ' + new Date().toLocaleString() + '</p>';
-            html += '<table>';
-            html += '<thead><tr>';
-            html += '<th>PROJECT</th>';
-            html += '<th>TEST ITEM / REQUIREMENT</th>';
-            html += '<th>ASSIGNED EQUIPMENT</th>';
-            html += '<th>STORAGE LOCATION</th>';
-            html += '<th>AVAILABLE QTY</th>';
-            html += '<th>ALERT MIN</th>';
-            html += '<th>UNIT PRICE</th>';
-            html += '<th>SPEC. CYCLES</th>';
-            html += '<th>STATUS</th>';
-            html += '</tr></thead>';
-            html += '<tbody>';
-            dataRows.forEach(row => {
-                if (row.querySelector('.matrix-empty')) return;
-                const cells = row.querySelectorAll('td');
-                if (cells.length < 11) return;
-                html += '<tr>';
-                html += '<td>' + cells[1].innerText.trim() + '</td>';
-                html += '<td>' + cells[2].innerText.trim() + '</td>';
-                html += '<td>' + cells[3].innerText.trim() + '</td>';
-                html += '<td>' + cells[4].innerText.trim() + '</td>';
-                html += '<td>' + cells[5].innerText.trim() + '</td>';
-                html += '<td>' + cells[6].innerText.trim() + '</td>';
-                html += '<td>' + cells[7].innerText.trim() + '</td>';
-                html += '<td>' + cells[8].innerText.trim() + '</td>';
-                html += '<td>' + cells[9].innerText.trim() + '</td>';
-                html += '</tr>';
-            });
-            html += '<\/tbody></table>';
-            html += '<\/body></html>';
-            printWindow.document.open();
-            printWindow.document.write(html);
-            printWindow.document.close();
-            setTimeout(function () {
-                printWindow.focus();
-                printWindow.print();
-            }, 500);
+            downloadReport('@Url.Action("ExportPdf", "Equipment")');
         }
-                function openEquipmentImage(imageUrl, imageAlt) {
+        function openEquipmentImage(imageUrl, imageAlt) {
             if (!imageUrl) {
                 return;
             }

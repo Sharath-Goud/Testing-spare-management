@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
-using System.Text;
 using TestingSpareManagement.Models;
+using TestingSpareManagement.Services;
 
 using SqlDbType = System.Data.SqlDbType;
 using CommandType = System.Data.CommandType;
@@ -13,9 +13,12 @@ namespace TestingSpareManagement.Controllers
     {
         private readonly IConfiguration _configuration;
 
-        public PrPoTrackerController(IConfiguration configuration)
+        private readonly IWebHostEnvironment _environment;
+
+        public PrPoTrackerController(IConfiguration configuration, IWebHostEnvironment environment)
         {
             _configuration = configuration;
+            _environment = environment;
         }
 
         [HttpGet]
@@ -648,132 +651,66 @@ namespace TestingSpareManagement.Controllers
             return RedirectToAction(nameof(Index), new { year });
         }
 
+        // ===================== EXPORT =====================
         [HttpGet]
-        public async Task<IActionResult> ExportExcel(int? year)
+        public async Task<IActionResult> ExportExcel(int? year, string? origin, string? buyer,
+            int? month, string? status)
         {
             int activeYear = year ?? DateTime.Now.Year;
+            var records = await GetExportRecords(activeYear, origin, buyer, month, status);
+            var bytes = PrPoReport.Excel(records, activeYear,
+                Describe(origin, buyer, month, status), FindLogo());
 
-            var (records, _) = await GetRecords(activeYear, 1, 10000);
-
-            var sb = new StringBuilder();
-
-            // CSV Header
-            sb.AppendLine("DATE,PR NUMBER,PO STATUS,PROJECT,ORIGIN,BUYER,VENDOR,ASSET TARGET,QTY,UNIT PRICE,SUBTOTAL,TAX %,TAX AMOUNT,TOTAL COST,SHIPMENT STATUS,SHIPMENT NO,DELIVERY DATE,REMARKS");
-
-            // CSV Rows
-            foreach (var item in records)
-            {
-                sb.Append(Escape(item.RequisitionDate.ToString("yyyy-MM-dd"))).Append(',');
-                sb.Append(Escape(item.PrNumber)).Append(',');
-                sb.Append(Escape(item.PoStatus)).Append(',');
-                sb.Append(Escape(item.ProjectCode)).Append(',');
-                sb.Append(Escape(item.PurchaseOriginRegion)).Append(',');
-                sb.Append(Escape(item.BuyerName)).Append(',');
-                sb.Append(Escape(item.VendorName)).Append(',');
-                sb.Append(Escape(item.AssetTarget)).Append(',');
-                sb.Append(item.Quantity).Append(',');
-                sb.Append(item.UnitPrice.ToString("F2")).Append(',');
-                sb.Append(item.Subtotal.ToString("F2")).Append(',');
-                sb.Append(item.TaxPercent.ToString("F2")).Append(',');
-                sb.Append(item.TaxAmount.ToString("F2")).Append(',');
-                sb.Append(item.TotalCost.ToString("F2")).Append(',');
-                sb.Append(Escape(item.ShipmentStatus ?? "")).Append(',');
-                sb.Append(Escape(item.ShipmentTrackingNo ?? "")).Append(',');
-                sb.Append(item.DeliveryDate?.ToString("yyyy-MM-dd") ?? "-").Append(',');
-                sb.Append(Escape(item.Remarks ?? "")).AppendLine();
-            }
-
-            // BOM + UTF-8 for Excel
-            string csvContent = "\uFEFF" + sb.ToString();
-            byte[] bytes = Encoding.UTF8.GetBytes(csvContent);
-
-            string fileName = $"PRPO_Tracker_{activeYear}_{DateTime.Now:yyyyMMdd}.csv";
-
-            return File(bytes, "text/csv", fileName);
+            return File(bytes,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"PRPO_Tracker_{activeYear}_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
         }
 
         [HttpGet]
-        public async Task<IActionResult> ExportPdf(int? year)
+        public async Task<IActionResult> ExportPdf(int? year, string? origin, string? buyer,
+            int? month, string? status)
         {
             int activeYear = year ?? DateTime.Now.Year;
+            var records = await GetExportRecords(activeYear, origin, buyer, month, status);
+            var logoPath = FindLogo();
+            byte[]? logo = logoPath == null ? null : await System.IO.File.ReadAllBytesAsync(logoPath);
 
-            var (records, _) = await GetRecords(activeYear, 1, 10000);
+            var bytes = PrPoReport.Pdf(records, activeYear,
+                Describe(origin, buyer, month, status), logo);
 
-            var sb = new StringBuilder();
-
-            sb.AppendLine("<!DOCTYPE html>");
-            sb.AppendLine("<html><head>");
-            sb.AppendLine($"<title>PR & PO Tracker - {activeYear}</title>");
-            sb.AppendLine("<style>");
-            sb.AppendLine("body { font-family: Arial, sans-serif; padding: 20px; color: #333; }");
-            sb.AppendLine("h2 { color: #6f42c1; margin-bottom: 8px; }");
-            sb.AppendLine("p { font-size: 11px; color: #666; margin-bottom: 20px; }");
-            sb.AppendLine("table { width: 100%; border-collapse: collapse; font-size: 9px; }");
-            sb.AppendLine("th { background: #6f42c1; color: white; padding: 6px 4px; text-align: left; border: 1px solid #5a35a0; font-weight: 700; text-transform: uppercase; font-size: 8px; }");
-            sb.AppendLine("td { padding: 6px 4px; border: 1px solid #ddd; }");
-            sb.AppendLine("tr:nth-child(even) { background: #fafafa; }");
-            sb.AppendLine("@media print { .no-print { display: none; } }");
-            sb.AppendLine("</style>");
-            sb.AppendLine("</head><body>");
-            sb.AppendLine($"<h2>Procurement Requisition & Purchase Tracking Ledger - {activeYear}</h2>");
-            sb.AppendLine($"<p>Generated on: {DateTime.Now:dd-MMM-yyyy HH:mm:ss}</p>");
-            sb.AppendLine("<table>");
-            sb.AppendLine("<thead><tr>");
-            sb.AppendLine("<th>DATE</th>");
-            sb.AppendLine("<th>PR NO</th>");
-            sb.AppendLine("<th>PO STATUS</th>");
-            sb.AppendLine("<th>PROJECT</th>");
-            sb.AppendLine("<th>ORIGIN</th>");
-            sb.AppendLine("<th>BUYER</th>");
-            sb.AppendLine("<th>VENDOR</th>");
-            sb.AppendLine("<th>ASSET</th>");
-            sb.AppendLine("<th>QTY</th>");
-            sb.AppendLine("<th>UNIT PRICE</th>");
-            sb.AppendLine("<th>TOTAL COST</th>");
-            sb.AppendLine("<th>SHIPMENT STATUS</th>");
-            sb.AppendLine("<th>SHIPMENT NO</th>");
-            sb.AppendLine("<th>DELIVERY DATE</th>");
-            sb.AppendLine("<th>REMARKS</th>");
-            sb.AppendLine("</tr></thead><tbody>");
-
-            foreach (var item in records)
-            {
-                sb.AppendLine("<tr>");
-                sb.AppendLine($"<td>{item.RequisitionDate:yyyy-MM-dd}</td>");
-                sb.AppendLine($"<td>{System.Net.WebUtility.HtmlEncode(item.PrNumber)}</td>");
-                sb.AppendLine($"<td>{System.Net.WebUtility.HtmlEncode(item.PoStatus)}</td>");
-                sb.AppendLine($"<td>{System.Net.WebUtility.HtmlEncode(item.ProjectCode)}</td>");
-                sb.AppendLine($"<td>{System.Net.WebUtility.HtmlEncode(item.PurchaseOriginRegion)}</td>");
-                sb.AppendLine($"<td>{System.Net.WebUtility.HtmlEncode(item.BuyerName)}</td>");
-                sb.AppendLine($"<td>{System.Net.WebUtility.HtmlEncode(item.VendorName)}</td>");
-                sb.AppendLine($"<td>{System.Net.WebUtility.HtmlEncode(item.AssetTarget)}</td>");
-                sb.AppendLine($"<td>{item.Quantity}</td>");
-                sb.AppendLine($"<td>${item.UnitPrice:F2}</td>");
-                sb.AppendLine($"<td><strong>${item.TotalCost:F2}</strong></td>");
-                sb.AppendLine($"<td>{System.Net.WebUtility.HtmlEncode(item.ShipmentStatus ?? "")}</td>");
-                sb.AppendLine($"<td>{System.Net.WebUtility.HtmlEncode(item.ShipmentTrackingNo ?? "")}</td>");
-                sb.AppendLine($"<td>{(item.DeliveryDate?.ToString("yyyy-MM-dd") ?? "-")}</td>");
-                sb.AppendLine($"<td>{System.Net.WebUtility.HtmlEncode(item.Remarks ?? "")}</td>");
-                sb.AppendLine("</tr>");
-            }
-
-            sb.AppendLine("</tbody></table>");
-            sb.AppendLine("<script>window.onload = function() { window.print(); };</" + "script>");
-            sb.AppendLine("</body></html>");
-
-            byte[] bytes = Encoding.UTF8.GetBytes(sb.ToString());
-
-            // Return as HTML (browser opens in new tab → auto print)
-            return File(bytes, "text/html");
+            return File(bytes, "application/pdf",
+                $"PRPO_Tracker_{activeYear}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf");
         }
 
-        private string Escape(string value)
+        // All pages of the year, with the same filters as the screen
+        private async Task<List<PrPoItem>> GetExportRecords(int year, string? origin,
+            string? buyer, int? month, string? status)
         {
-            if (string.IsNullOrEmpty(value)) return "";
-            value = value.Replace("\"", "\"\"");
-            if (value.Contains(",") || value.Contains("\"") || value.Contains("\n"))
-                return "\"" + value + "\"";
-            return value;
+            var (records, _) = await GetRecords(year, 1, 10000);
+
+            return records.Where(x =>
+                (string.IsNullOrEmpty(origin) || x.PurchaseOriginRegion == origin) &&
+                (string.IsNullOrEmpty(buyer) || x.BuyerName == buyer) &&
+                (month == null || x.RequisitionDate.Month == month) &&
+                (string.IsNullOrEmpty(status) || x.PoStatus == status)).ToList();
+        }
+
+        private static string Describe(string? origin, string? buyer, int? month, string? status)
+        {
+            var parts = new List<string>();
+            if (!string.IsNullOrEmpty(origin)) parts.Add(origin);
+            if (!string.IsNullOrEmpty(buyer)) parts.Add(buyer);
+            if (month is >= 1 and <= 12)
+                parts.Add(System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(month.Value));
+            if (!string.IsNullOrEmpty(status)) parts.Add(status);
+            return parts.Count == 0 ? "All records" : string.Join(" | ", parts);
+        }
+
+        // wwwroot/images/Foxlink-logo.png
+        private string? FindLogo()
+        {
+            var path = Path.Combine(_environment.WebRootPath, "images", "Foxlink-logo.png");
+            return System.IO.File.Exists(path) ? path : null;
         }
 
         private async Task SaveMasterDataIfNew(

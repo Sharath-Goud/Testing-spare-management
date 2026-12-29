@@ -61,12 +61,14 @@
                 </select>
 
                 <a href="@Url.Action("ExportExcel", "PrPoTracker", new { year = activeYear })"
-                   class="btn-export-prpo excel" style="text-decoration: none;">
+                   class="btn-export-prpo excel" style="text-decoration: none;"
+                   onclick="return downloadReport(this)">
                     <i class="fa-solid fa-file-excel"></i> Export Excel
                 </a>
 
                 <a href="@Url.Action("ExportPdf", "PrPoTracker", new { year = activeYear })"
-                   class="btn-export-prpo pdf" style="text-decoration: none;" target="_blank">
+                   class="btn-export-prpo pdf" style="text-decoration: none;"
+                   onclick="return downloadReport(this)">
                     <i class="fa-solid fa-file-pdf"></i> Export PDF
                 </a>
             </div>
@@ -1235,6 +1237,23 @@
         }
 
 
+        // Downloads the report using the filters selected on screen
+        function downloadReport(link) {
+            const url = new URL(link.href, window.location.origin);
+            const filters = { origin: 'filterOrigin', buyer: 'filterBuyer',
+                              month: 'filterMonth', status: 'filterStatus' };
+
+            Object.entries(filters).forEach(([name, id]) => {
+                const value = document.getElementById(id).value;
+                if (value === 'All') url.searchParams.delete(name);
+                else url.searchParams.set(name, value);
+            });
+
+            window.location.href = url.toString();
+            return false;
+        }
+        window.downloadReport = downloadReport;
+
         function changeYear(year) {
             window.location.href = PRPO_INDEX_URL + '?year=' + year;
         }
@@ -1439,7 +1458,7 @@
                     displayedMonth = 0;
                     displayedYear++;
                 }
-                    
+
                 renderCalendar();
             });
 

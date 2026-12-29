@@ -1,10 +1,5 @@
-﻿// Excel & PDF export packages
-using ClosedXML.Excel;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
-using QuestPDF.Fluent;
-using QuestPDF.Helpers;
-using QuestPDF.Infrastructure;
 using TestingSpareManagement.Models;
 using TestingSpareManagement.Services;
 using CommandType = System.Data.CommandType;
@@ -18,11 +13,14 @@ namespace TestingSpareManagement.Controllers
     {
         private readonly IConfiguration _configuration;
         private readonly ExchangeRateService _exchangeRateService;
+        private readonly IWebHostEnvironment _environment;
 
         public ConsumptionController(
          IConfiguration configuration,
-         ExchangeRateService exchangeRateService)
+         ExchangeRateService exchangeRateService,
+         IWebHostEnvironment environment)
         {
+            _environment = environment;
             _configuration = configuration;
             _exchangeRateService = exchangeRateService;
         }
@@ -344,104 +342,10 @@ namespace TestingSpareManagement.Controllers
             // Fetch ALL records (not just current page)
             var (records, _) = await GetDailyConsumptions(1, 100000, filterDate);
 
-            using var workbook = new XLWorkbook();
-            var ws = workbook.Worksheets.Add("Daily Consumption");
-
-            // ===== Title =====
-            ws.Cell(1, 1).Value = "TESTING SPARE MANAGEMENT SYSTEM";
-            ws.Cell(1, 1).Style.Font.Bold = true;
-            ws.Cell(1, 1).Style.Font.FontSize = 14;
-            ws.Cell(1, 1).Style.Font.FontColor = XLColor.FromHtml("#3B4CCA");
-            ws.Range(1, 1, 1, 10).Merge();
-
-            ws.Cell(2, 1).Value = "Daily Consumption Report — Industry 4.0 Smart Factory Automation Platform | Foxlink";
-            ws.Cell(2, 1).Style.Font.Italic = true;
-            ws.Cell(2, 1).Style.Font.FontSize = 10;
-            ws.Cell(2, 1).Style.Font.FontColor = XLColor.Gray;
-            ws.Range(2, 1, 2, 10).Merge();
-
-            ws.Cell(3, 1).Value = $"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}" +
-                (string.IsNullOrEmpty(filterDate) ? "" : $" | Filtered Date: {filterDate}");
-            ws.Cell(3, 1).Style.Font.FontSize = 9;
-            ws.Cell(3, 1).Style.Font.FontColor = XLColor.Gray;
-            ws.Range(3, 1, 3, 10).Merge();
-
-            // ===== Header Row =====
-            string[] headers = {
-                "DATE", "SHIFT", "PROJECT", "ASSET KEY", "STATION",
-                "CONSUMED QTY", "LINE", "DRI NAME", "EXPENSES (INR)", "EXPENSES (RMB)"
-            };
-
-            for (int i = 0; i < headers.Length; i++)
-            {
-                var cell = ws.Cell(5, i + 1);
-                cell.Value = headers[i];
-                cell.Style.Font.Bold = true;
-                cell.Style.Font.FontColor = XLColor.White;
-                cell.Style.Fill.BackgroundColor = XLColor.FromHtml("#8B5CF6");
-                cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-            }
-
-            // ===== Data Rows =====
-            int row = 6;
-            foreach (var item in records)
-            {
-                ws.Cell(row, 1).Value = item.ConsumptionDate.ToString("yyyy-MM-dd");
-                ws.Cell(row, 2).Value = item.WorkingShift ?? "-";
-                ws.Cell(row, 3).Value = item.ProjectCode ?? "-";
-                ws.Cell(row, 4).Value = item.SpareDetails ?? "-";
-                ws.Cell(row, 5).Value = item.EquipmentStation ?? "-";
-                ws.Cell(row, 6).Value = item.QuantityUsed;
-                ws.Cell(row, 7).Value = item.LineTarget ?? "-";
-                ws.Cell(row, 8).Value = item.DriEngineer ?? "-";
-
-                var inrCell = ws.Cell(row, 9);
-                inrCell.Value = item.TotalCostINR ?? 0;
-                inrCell.Style.NumberFormat.Format = "₹#,##0.00";
-                inrCell.Style.Font.FontColor = XLColor.FromHtml("#DC2626");
-
-                var rmbCell = ws.Cell(row, 10);
-                rmbCell.Value = item.TotalCostCNY ?? 0;
-                rmbCell.Style.NumberFormat.Format = "¥#,##0.00";
-                rmbCell.Style.Font.FontColor = XLColor.FromHtml("#D97706");
-
-                // Zebra striping
-                if (row % 2 == 0)
-                {
-                    ws.Range(row, 1, row, 10).Style.Fill.BackgroundColor = XLColor.FromHtml("#FAFAFA");
-                }
-
-                ws.Range(row, 1, row, 10).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-                row++;
-            }
-
-            // ===== Summary Row =====
-            row++;
-            ws.Cell(row, 8).Value = "TOTAL:";
-            ws.Cell(row, 8).Style.Font.Bold = true;
-            ws.Cell(row, 8).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
-
-            ws.Cell(row, 9).FormulaA1 = $"SUM(I6:I{row - 2})";
-            ws.Cell(row, 9).Style.NumberFormat.Format = "₹#,##0.00";
-            ws.Cell(row, 9).Style.Font.Bold = true;
-            ws.Cell(row, 9).Style.Font.FontColor = XLColor.FromHtml("#DC2626");
-
-            ws.Cell(row, 10).FormulaA1 = $"SUM(J6:J{row - 2})";
-            ws.Cell(row, 10).Style.NumberFormat.Format = "¥#,##0.00";
-            ws.Cell(row, 10).Style.Font.Bold = true;
-            ws.Cell(row, 10).Style.Font.FontColor = XLColor.FromHtml("#D97706");
-
-            // Auto-fit
-            ws.Columns().AdjustToContents();
-
-            // Return file
-            using var stream = new MemoryStream();
-            workbook.SaveAs(stream);
-            stream.Position = 0;
+            var bytes = ConsumptionReport.Excel(records, filterDate, FindLogo());
 
             string fileName = $"Daily_Consumption_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
-            return File(stream.ToArray(),
+            return File(bytes,
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 fileName);
         }
@@ -450,131 +354,25 @@ namespace TestingSpareManagement.Controllers
         [HttpGet]
         public async Task<IActionResult> ExportPdf(string? filterDate = null)
         {
-            // Fetch ALL records
             var (records, _) = await GetDailyConsumptions(1, 100000, filterDate);
 
-            // QuestPDF License (Community is free for internal use)
-            QuestPDF.Settings.License = LicenseType.Community;
+            var logoPath = FindLogo();
+            byte[]? logo = logoPath == null ? null : await System.IO.File.ReadAllBytesAsync(logoPath);
 
-            var pdfBytes = Document.Create(container =>
-            {
-                container.Page(page =>
-                {
-                    page.Size(PageSizes.A4.Landscape());
-                    page.Margin(20);
-                    page.DefaultTextStyle(x => x.FontSize(9).FontFamily("Lato"));
-
-                    // ===== Header =====
-                    page.Header().Column(col =>
-                    {
-                        col.Item().Background("#3B4CCA").Padding(10).Row(row =>
-                        {
-                            row.RelativeItem().Column(c =>
-                            {
-                                c.Item().Text("TESTING SPARE MANAGEMENT SYSTEM")
-                                    .FontSize(14).Bold().FontColor(Colors.White);
-                                c.Item().Text("Industry 4.0 Smart Factory Automation Platform | Foxlink")
-                                    .FontSize(8).Italic().FontColor(Colors.White);
-                                c.Item().Text("Daily Consumption Report")
-                                    .FontSize(10).Bold().FontColor(Colors.White);
-                            });
-                            row.ConstantItem(180).AlignRight().Column(c =>
-                            {
-                                c.Item().Text($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm}")
-                                    .FontSize(8).FontColor(Colors.White);
-                                if (!string.IsNullOrEmpty(filterDate))
-                                {
-                                    c.Item().Text($"Filtered: {filterDate}")
-                                        .FontSize(8).FontColor(Colors.White);
-                                }
-                                c.Item().Text($"Total Records: {records.Count}")
-                                    .FontSize(8).FontColor(Colors.White);
-                            });
-                        });
-                        col.Item().PaddingTop(8);
-                    });
-
-                    // ===== Content Table =====
-                    page.Content().Table(table =>
-                    {
-                        table.ColumnsDefinition(cols =>
-                        {
-                            cols.ConstantColumn(60);   // Date
-                            cols.RelativeColumn(1.5f); // Shift
-                            cols.RelativeColumn(1);    // Project
-                            cols.RelativeColumn(1.5f); // Asset
-                            cols.RelativeColumn(1);    // Station
-                            cols.RelativeColumn(0.8f); // Qty
-                            cols.RelativeColumn(1);    // Line
-                            cols.RelativeColumn(1.5f); // DRI
-                            cols.RelativeColumn(1.2f); // INR
-                            cols.RelativeColumn(1.2f); // RMB
-                        });
-
-                        // Header
-                        table.Header(header =>
-                        {
-                            void HeaderCell(string text) =>
-                                header.Cell().Background("#8B5CF6").Padding(4)
-                                    .Text(text).Bold().FontColor(Colors.White).FontSize(8);
-
-                            HeaderCell("DATE");
-                            HeaderCell("SHIFT");
-                            HeaderCell("PROJECT");
-                            HeaderCell("ASSET KEY");
-                            HeaderCell("STATION");
-                            HeaderCell("QTY");
-                            HeaderCell("LINE");
-                            HeaderCell("DRI NAME");
-                            HeaderCell("EXPENSES (₹)");
-                            HeaderCell("EXPENSES (¥)");
-                        });
-
-                        // Data rows
-                        int idx = 0;
-                        foreach (var item in records)
-                        {
-                            idx++;
-                            var bg = idx % 2 == 0 ? "#FAFAFA" : "#FFFFFF";
-
-                            void DataCell(string text) =>
-                                table.Cell().Background(bg).Padding(3).Text(text).FontSize(8);
-
-                            DataCell(item.ConsumptionDate.ToString("yyyy-MM-dd"));
-                            DataCell(item.WorkingShift ?? "-");
-                            DataCell(item.ProjectCode ?? "-");
-                            DataCell(item.SpareDetails ?? "-");
-                            DataCell(item.EquipmentStation ?? "-");
-                            DataCell(item.QuantityUsed.ToString());
-                            DataCell(item.LineTarget ?? "-");
-                            DataCell(item.DriEngineer ?? "-");
-                            DataCell(item.TotalCostINR.HasValue
-                                ? $"₹{item.TotalCostINR.Value:N2}" : "-");
-                            DataCell(item.TotalCostCNY.HasValue
-                            ? $"¥{item.TotalCostCNY.Value:N2}"
-                            : "-");
-                        }
-                    });
-
-                    // ===== Footer =====
-                    page.Footer().Row(row =>
-                    {
-                        row.RelativeItem().Text("Foxlink Testing Spare Management System")
-                            .FontSize(7).FontColor(Colors.Grey.Medium);
-                        row.ConstantItem(120).AlignRight().Text(text =>
-                        {
-                            text.Span("Page ").FontSize(7);
-                            text.CurrentPageNumber().FontSize(7);
-                            text.Span(" of ").FontSize(7);
-                            text.TotalPages().FontSize(7);
-                        });
-                    });
-                });
-            }).GeneratePdf();
+            var bytes = ConsumptionReport.Pdf(records, filterDate, logo);
 
             string fileName = $"Daily_Consumption_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
-            return File(pdfBytes, "application/pdf", fileName);
+            return File(bytes, "application/pdf", fileName);
         }
+
+
+        // wwwroot/images/Foxlink-logo.png
+        private string? FindLogo()
+        {
+            var path = Path.Combine(_environment.WebRootPath, "images", "Foxlink-logo.png");
+            return System.IO.File.Exists(path) ? path : null;
+        }
+
 
         private async Task<decimal?> GetUnitCostFromMaster(string spareDetails, string connectionString)
         {
@@ -595,11 +393,11 @@ namespace TestingSpareManagement.Controllers
                 if (result != null && result != DBNull.Value)
                     return Convert.ToDecimal(result);
 
-                return 1500.00m;  
+                return 1500.00m;
             }
             catch
             {
-                return 1500.00m;  
+                return 1500.00m;
             }
         }
 

@@ -3,6 +3,7 @@ using Microsoft.Data.SqlClient;
 using System.Net;
 using System.Net.Mail;
 using TestingSpareManagement.Models;
+using TestingSpareManagement.Services;
 using CommandType = System.Data.CommandType;
 using ParameterDirection = System.Data.ParameterDirection;
 using SqlDbType = System.Data.SqlDbType;
@@ -372,6 +373,53 @@ namespace TestingSpareManagement.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // ===================== EXPORT =====================
+        [HttpGet]
+        public async Task<IActionResult> ExportExcel(string? search = null)
+        {
+            var records = await GetExportRecords(search);
+            var bytes = EquipmentReport.Excel(records, search, FindLogo());
+
+            return File(bytes,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"Equipment_Consumables_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExportPdf(string? search = null)
+        {
+            var records = await GetExportRecords(search);
+            var logoPath = FindLogo();
+            byte[]? logo = logoPath == null ? null : await System.IO.File.ReadAllBytesAsync(logoPath);
+
+            var bytes = EquipmentReport.Pdf(records, search, logo);
+
+            return File(bytes, "application/pdf",
+                $"Equipment_Consumables_{DateTime.Now:yyyyMMdd_HHmmss}.pdf");
+        }
+
+        // All pages, filtered by the text typed in the search box
+        private async Task<List<EquipmentItem>> GetExportRecords(string? search)
+        {
+            var (records, _) = await GetEquipments(1, 100000);
+            if (string.IsNullOrWhiteSpace(search))
+                return records;
+
+            string term = search.Trim();
+            return records.Where(x => string.Join(" ",
+                    x.TestItemName, x.PartNumber, x.BrandManufacturer, x.ProjectCode,
+                    x.AssignedEquipment, x.StorageLocation, x.Status)
+                .Contains(term, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
+        // wwwroot/images/Foxlink-logo.png
+        private string? FindLogo()
+        {
+            var path = Path.Combine(_environment.WebRootPath, "images", "Foxlink-logo.png");
+            return System.IO.File.Exists(path) ? path : null;
+        }
+
+
         private async Task<EquipmentItem?> GetEquipmentById(int id)
         {
             string connectionString = GetConnectionString();
@@ -440,7 +488,7 @@ namespace TestingSpareManagement.Controllers
                     ? null
                     : reader["PartNumber"].ToString(),
 
-                                BrandManufacturer = reader["BrandManufacturer"] == DBNull.Value
+                BrandManufacturer = reader["BrandManufacturer"] == DBNull.Value
                     ? null
                     : reader["BrandManufacturer"].ToString(),
                 AssignedEquipment = reader["AssignedEquipment"]?.ToString() ?? "",

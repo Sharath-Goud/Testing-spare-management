@@ -1,12 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using TestingSpareManagement.Models;
-
-// Excel & PDF export
-using ClosedXML.Excel;
-using QuestPDF.Fluent;
-using QuestPDF.Helpers;
-using QuestPDF.Infrastructure;
+using TestingSpareManagement.Services;
 
 using SqlDbType = System.Data.SqlDbType;
 using CommandType = System.Data.CommandType;
@@ -18,9 +13,12 @@ namespace TestingSpareManagement.Controllers
         private readonly IConfiguration _configuration;
         private const decimal INR_TO_RMB = 0.0858m;
 
-        public BudgetController(IConfiguration configuration)
+        private readonly IWebHostEnvironment _environment;
+
+        public BudgetController(IConfiguration configuration, IWebHostEnvironment environment)
         {
             _configuration = configuration;
+            _environment = environment;
         }
 
 
@@ -48,115 +46,10 @@ namespace TestingSpareManagement.Controllers
             int activeYear = year ?? DateTime.Now.Year;
             var ledger = await GetBudgetLedger(activeYear);
 
-            using var workbook = new XLWorkbook();
-            var ws = workbook.Worksheets.Add($"Budget {activeYear}");
+            var bytes = BudgetReport.Excel(ledger, activeYear, INR_TO_RMB, FindLogo());
 
-            // Title
-            ws.Cell(1, 1).Value = "TESTING SPARE MANAGEMENT SYSTEM";
-            ws.Cell(1, 1).Style.Font.Bold = true;
-            ws.Cell(1, 1).Style.Font.FontSize = 14;
-            ws.Cell(1, 1).Style.Font.FontColor = XLColor.FromHtml("#3B4CCA");
-            ws.Range(1, 1, 1, 7).Merge();
-
-            ws.Cell(2, 1).Value = $"Budget & Expenditure Ledger — Year {activeYear}";
-            ws.Cell(2, 1).Style.Font.Italic = true;
-            ws.Cell(2, 1).Style.Font.FontSize = 11;
-            ws.Cell(2, 1).Style.Font.FontColor = XLColor.Gray;
-            ws.Range(2, 1, 2, 7).Merge();
-
-            ws.Cell(3, 1).Value = $"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}";
-            ws.Cell(3, 1).Style.Font.FontSize = 9;
-            ws.Cell(3, 1).Style.Font.FontColor = XLColor.Gray;
-            ws.Range(3, 1, 3, 7).Merge();
-
-            // Headers
-            string[] headers = {
-                "MONTH", "ALLOCATED (INR)", "EXPENSES (INR)",
-                "EXPENSES (RMB)", "REMAINING (INR)", "SAVED (INR)", "STATUS"
-            };
-
-            for (int i = 0; i < headers.Length; i++)
-            {
-                var cell = ws.Cell(5, i + 1);
-                cell.Value = headers[i];
-                cell.Style.Font.Bold = true;
-                cell.Style.Font.FontColor = XLColor.White;
-                cell.Style.Fill.BackgroundColor = XLColor.FromHtml("#8B5CF6");
-                cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-            }
-
-            // Data
-            int row = 6;
-            decimal totalAlloc = 0, totalExp = 0, totalSaved = 0;
-
-            foreach (var item in ledger.OrderBy(x => x.MonthNumber))
-            {
-                var balance = item.AllocatedBudgetINR - item.ActualExpensesINR;
-                var saved = balance > 0 ? balance : 0;
-
-                totalAlloc += item.AllocatedBudgetINR;
-                totalExp += item.ActualExpensesINR;
-                totalSaved += saved;
-
-                ws.Cell(row, 1).Value = $"{item.MonthName} ({activeYear})";
-                ws.Cell(row, 2).Value = item.AllocatedBudgetINR;
-                ws.Cell(row, 3).Value = item.ActualExpensesINR;
-                ws.Cell(row, 4).Value = item.ActualExpensesINR * INR_TO_RMB;
-                ws.Cell(row, 5).Value = balance;
-                ws.Cell(row, 6).Value = saved;
-
-                ws.Cell(row, 2).Style.NumberFormat.Format = "₹#,##0.00";
-                ws.Cell(row, 3).Style.NumberFormat.Format = "₹#,##0.00";
-                ws.Cell(row, 4).Style.NumberFormat.Format = "¥#,##0.00";
-                ws.Cell(row, 5).Style.NumberFormat.Format = "₹#,##0.00";
-                ws.Cell(row, 6).Style.NumberFormat.Format = "₹#,##0.00";
-
-                var statusCell = ws.Cell(row, 7);
-                if (balance < 0)
-                {
-                    statusCell.Value = "DANGER";
-                    statusCell.Style.Font.FontColor = XLColor.FromHtml("#991B1B");
-                    statusCell.Style.Fill.BackgroundColor = XLColor.FromHtml("#FEE2E2");
-                }
-                else
-                {
-                    statusCell.Value = "SAFE";
-                    statusCell.Style.Font.FontColor = XLColor.FromHtml("#15803D");
-                    statusCell.Style.Fill.BackgroundColor = XLColor.FromHtml("#DCFCE7");
-                }
-                statusCell.Style.Font.Bold = true;
-
-                if (row % 2 == 0)
-                    ws.Range(row, 1, row, 7).Style.Fill.BackgroundColor = XLColor.FromHtml("#FAFAFA");
-
-                row++;
-            }
-
-            // Totals
-            row++;
-            ws.Cell(row, 1).Value = "TOTAL:";
-            ws.Cell(row, 1).Style.Font.Bold = true;
-            ws.Cell(row, 2).Value = totalAlloc;
-            ws.Cell(row, 3).Value = totalExp;
-            ws.Cell(row, 5).Value = totalAlloc - totalExp;
-            ws.Cell(row, 6).Value = totalSaved;
-
-            ws.Cell(row, 2).Style.NumberFormat.Format = "₹#,##0.00";
-            ws.Cell(row, 3).Style.NumberFormat.Format = "₹#,##0.00";
-            ws.Cell(row, 5).Style.NumberFormat.Format = "₹#,##0.00";
-            ws.Cell(row, 6).Style.NumberFormat.Format = "₹#,##0.00";
-
-            ws.Range(row, 1, row, 7).Style.Font.Bold = true;
-            ws.Range(row, 1, row, 7).Style.Fill.BackgroundColor = XLColor.FromHtml("#F1F5F9");
-
-            ws.Columns().AdjustToContents();
-
-            using var stream = new MemoryStream();
-            workbook.SaveAs(stream);
-            stream.Position = 0;
-
-            string fileName = $"Budget_Ledger_{activeYear}_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
-            return File(stream.ToArray(),
+            string fileName = $"Budget_Report_{activeYear}_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+            return File(bytes,
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 fileName);
         }
@@ -168,138 +61,21 @@ namespace TestingSpareManagement.Controllers
             int activeYear = year ?? DateTime.Now.Year;
             var ledger = await GetBudgetLedger(activeYear);
 
-            QuestPDF.Settings.License = LicenseType.Community;
+            var logoPath = FindLogo();
+            byte[]? logo = logoPath == null ? null : await System.IO.File.ReadAllBytesAsync(logoPath);
 
-            decimal totalAlloc = ledger.Sum(x => x.AllocatedBudgetINR);
-            decimal totalExp = ledger.Sum(x => x.ActualExpensesINR);
-            decimal totalSaved = ledger.Sum(x => Math.Max(0, x.AllocatedBudgetINR - x.ActualExpensesINR));
+            var bytes = BudgetReport.Pdf(ledger, activeYear, INR_TO_RMB, logo);
 
-            var pdfBytes = Document.Create(container =>
-            {
-                container.Page(page =>
-                {
-                    page.Size(PageSizes.A4.Landscape());
-                    page.Margin(20);
-                    page.DefaultTextStyle(x => x.FontSize(9).FontFamily("Lato"));
+            string fileName = $"Budget_Report_{activeYear}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            return File(bytes, "application/pdf", fileName);
+        }
 
-                    // Header
-                    page.Header().Column(col =>
-                    {
-                        col.Item().Background("#3B4CCA").Padding(10).Row(row =>
-                        {
-                            row.RelativeItem().Column(c =>
-                            {
-                                c.Item().Text("TESTING SPARE MANAGEMENT SYSTEM")
-                                    .FontSize(14).Bold().FontColor(Colors.White);
-                                c.Item().Text("Industry 4.0 Smart Factory Automation Platform | Foxlink")
-                                    .FontSize(8).Italic().FontColor(Colors.White);
-                                c.Item().Text($"Budget & Expenditure Ledger — {activeYear}")
-                                    .FontSize(10).Bold().FontColor(Colors.White);
-                            });
-                            row.ConstantItem(180).AlignRight().Column(c =>
-                            {
-                                c.Item().Text($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm}")
-                                    .FontSize(8).FontColor(Colors.White);
-                                c.Item().Text($"Total Months: {ledger.Count}")
-                                    .FontSize(8).FontColor(Colors.White);
-                            });
-                        });
-                        col.Item().PaddingTop(8);
-                    });
 
-                    // Content
-                    page.Content().Column(col =>
-                    {
-                        // Summary cards
-                        col.Item().PaddingBottom(10).Row(row =>
-                        {
-                            void SummaryCard(string label, string value, string color) =>
-                                row.RelativeItem().Padding(4).Background(color).Padding(8).Column(c =>
-                                {
-                                    c.Item().Text(label).FontSize(7).FontColor(Colors.White);
-                                    c.Item().Text(value).FontSize(11).Bold().FontColor(Colors.White);
-                                });
-
-                            SummaryCard("TOTAL ALLOCATED", $"₹{totalAlloc:N0}", "#8B5CF6");
-                            SummaryCard("TOTAL EXPENSES", $"₹{totalExp:N0}", "#DC2626");
-                            SummaryCard("TOTAL SAVED", $"₹{totalSaved:N0}", "#2563EB");
-                        });
-
-                        // Table
-                        col.Item().Table(table =>
-                        {
-                            table.ColumnsDefinition(cols =>
-                            {
-                                cols.RelativeColumn(1.5f);
-                                cols.RelativeColumn(1.2f);
-                                cols.RelativeColumn(1.2f);
-                                cols.RelativeColumn(1.2f);
-                                cols.RelativeColumn(1.2f);
-                                cols.RelativeColumn(1.2f);
-                                cols.RelativeColumn(0.8f);
-                            });
-
-                            table.Header(header =>
-                            {
-                                void HeaderCell(string text) =>
-                                    header.Cell().Background("#8B5CF6").Padding(4)
-                                        .Text(text).Bold().FontColor(Colors.White).FontSize(8);
-
-                                HeaderCell("MONTH");
-                                HeaderCell("ALLOCATED (₹)");
-                                HeaderCell("EXPENSES (₹)");
-                                HeaderCell("EXPENSES (¥)");
-                                HeaderCell("REMAINING (₹)");
-                                HeaderCell("SAVED (₹)");
-                                HeaderCell("STATUS");
-                            });
-
-                            int idx = 0;
-                            foreach (var item in ledger.OrderBy(x => x.MonthNumber))
-                            {
-                                idx++;
-                                var balance = item.AllocatedBudgetINR - item.ActualExpensesINR;
-                                var saved = balance > 0 ? balance : 0;
-                                var bg = idx % 2 == 0 ? "#FAFAFA" : "#FFFFFF";
-
-                                void DataCell(string text) =>
-                                    table.Cell().Background(bg).Padding(3).Text(text).FontSize(8);
-
-                                DataCell($"{item.MonthName} {activeYear}");
-                                DataCell($"₹{item.AllocatedBudgetINR:N0}");
-                                DataCell($"₹{item.ActualExpensesINR:N0}");
-                                DataCell($"¥{(item.ActualExpensesINR * INR_TO_RMB):N2}");
-                                DataCell($"₹{balance:N0}");
-                                DataCell($"₹{saved:N0}");
-
-                                var statusText = balance < 0 ? "DANGER" : "SAFE";
-                                var statusBg = balance < 0 ? "#FEE2E2" : "#DCFCE7";
-                                var statusColor = balance < 0 ? "#991B1B" : "#15803D";
-
-                                table.Cell().Background(statusBg).Padding(3)
-                                    .Text(statusText).FontSize(8).Bold().FontColor(statusColor);
-                            }
-                        });
-                    });
-
-                    // Footer
-                    page.Footer().Row(row =>
-                    {
-                        row.RelativeItem().Text($"Foxlink Budget Ledger — {activeYear}")
-                            .FontSize(7).FontColor(Colors.Grey.Medium);
-                        row.ConstantItem(120).AlignRight().Text(text =>
-                        {
-                            text.Span("Page ").FontSize(7);
-                            text.CurrentPageNumber().FontSize(7);
-                            text.Span(" of ").FontSize(7);
-                            text.TotalPages().FontSize(7);
-                        });
-                    });
-                });
-            }).GeneratePdf();
-
-            string fileName = $"Budget_Ledger_{activeYear}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
-            return File(pdfBytes, "application/pdf", fileName);
+        // wwwroot/images/Foxlink-logo.png
+        private string? FindLogo()
+        {
+            var path = Path.Combine(_environment.WebRootPath, "images", "Foxlink-logo.png");
+            return System.IO.File.Exists(path) ? path : null;
         }
 
 
