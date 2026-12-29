@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TestingSpareManagement")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a6690fd533ad34e3ec4ff1fe1de7410b38fdc9e2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+945ec2389d589711c2c484ed90208c8284bc1a40")]
 [assembly: System.Reflection.AssemblyProductAttribute("TestingSpareManagement")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TestingSpareManagement")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

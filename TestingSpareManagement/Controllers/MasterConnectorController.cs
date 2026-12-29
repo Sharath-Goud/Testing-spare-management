@@ -1,13 +1,14 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using ClosedXML.Excel;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
 using TestingSpareManagement.Models;
 using TestingSpareManagement.ViewModels;
-
-
-// Aliases to avoid SqlDbType conflict
-using SqlDbType = System.Data.SqlDbType;
 using CommandType = System.Data.CommandType;
 using ParameterDirection = System.Data.ParameterDirection;
+using QuestPDF.Fluent;
+using SqlDbType = System.Data.SqlDbType;
 
 namespace TestingSpareManagement.Controllers
 {
@@ -310,6 +311,715 @@ namespace TestingSpareManagement.Controllers
             {
                 pageNumber = Math.Max(1, pageNumber)
             });
+        }
+
+        [HttpGet]
+public async Task<IActionResult> ExportExcel()
+{
+    try
+    {
+        var result = await GetMasterConnectors(1, 100000);
+        var data = result.Connectors;
+
+        using var workbook = new XLWorkbook();
+
+        var ws = workbook.Worksheets.Add("Master Connector");
+
+        const string navy = "#1E2A78";
+        const string purple = "#6D28D9";
+        const string blue = "#2563EB";
+        const string red = "#DC2626";
+        const string green = "#15803D";
+        const string amber = "#B45309";
+        const string muted = "#64748B";
+        const string border = "#E2E8F0";
+
+        ws.ShowGridLines = false;
+        ws.Style.Font.FontName = "Calibri";
+        ws.Style.Font.FontSize = 10;
+        ws.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+
+        // COLUMN WIDTHS
+        double[] widths =
+        {
+            8, 20, 15, 20, 32, 16, 16, 13, 18, 18, 16
+        };
+
+        for (int i = 0; i < widths.Length; i++)
+            ws.Column(i + 1).Width = widths[i];
+
+        // SUMMARY CALCULATIONS
+        int totalStock = data.Sum(x => x.BaseStock);
+
+        int lowStock = data.Count(x =>
+            string.Equals(x.StockStatus?.Trim(), "LOW STOCK",
+                StringComparison.OrdinalIgnoreCase));
+
+        int safeStock = data.Count - lowStock;
+        int activeConnectors = data.Count(x => x.IsActive);
+
+        // LOGO
+        string logoPath = Path.Combine(
+            _environment.WebRootPath,
+            "images",
+            "Foxlink-logo.png");
+
+        if (System.IO.File.Exists(logoPath))
+        {
+            var picture = ws.AddPicture(logoPath)
+                .MoveTo(ws.Cell("A1"), 5, 5);
+
+            double scale = Math.Min(
+                125.0 / picture.OriginalWidth,
+                48.0 / picture.OriginalHeight);
+
+            picture.WithSize(
+                (int)(picture.OriginalWidth * scale),
+                (int)(picture.OriginalHeight * scale));
+        }
+        else
+        {
+            ws.Cell("A1").Value = "FOXLINK";
+            ws.Cell("A1").Style.Font.Bold = true;
+            ws.Cell("A1").Style.Font.FontSize = 17;
+            ws.Cell("A1").Style.Font.FontColor =
+                XLColor.FromHtml(navy);
+        }
+
+        // REPORT TITLE
+        ws.Range("C1:H1").Merge();
+        ws.Cell("C1").Value = "MASTER CONNECTOR INVENTORY REPORT";
+
+        ws.Cell("C1").Style.Font.Bold = true;
+        ws.Cell("C1").Style.Font.FontSize = 16;
+        ws.Cell("C1").Style.Font.FontColor =
+            XLColor.FromHtml(navy);
+
+        ws.Cell("C1").Style.Alignment.Horizontal =
+            XLAlignmentHorizontalValues.Center;
+
+        ws.Range("C2:H2").Merge();
+        ws.Cell("C2").Value =
+            "Connector Stock & Inventory Management";
+
+        ws.Cell("C2").Style.Font.FontSize = 10;
+        ws.Cell("C2").Style.Font.FontColor =
+            XLColor.FromHtml(muted);
+
+        ws.Cell("C2").Style.Alignment.Horizontal =
+            XLAlignmentHorizontalValues.Center;
+
+        ws.Range("I1:K1").Merge();
+        ws.Cell("I1").Value =
+            $"Generated: {DateTime.Now:dd-MM-yyyy HH:mm}";
+
+        ws.Cell("I1").Style.Font.FontColor =
+            XLColor.FromHtml(muted);
+
+        ws.Cell("I1").Style.Alignment.Horizontal =
+            XLAlignmentHorizontalValues.Right;
+
+        ws.Range("I2:K2").Merge();
+        ws.Cell("I2").Value = "All connector records";
+
+        ws.Cell("I2").Style.Font.FontColor =
+            XLColor.FromHtml(muted);
+
+        ws.Cell("I2").Style.Alignment.Horizontal =
+            XLAlignmentHorizontalValues.Right;
+
+        ws.Row(1).Height = 27;
+        ws.Row(2).Height = 21;
+
+        // NAVY DIVIDER
+        ws.Range("A3:K3").Style.Border.BottomBorder =
+            XLBorderStyleValues.Medium;
+
+        ws.Range("A3:K3").Style.Border.BottomBorderColor =
+            XLColor.FromHtml(navy);
+
+        // SUMMARY CARDS
+        void Card(
+            int from,
+            int to,
+            string label,
+            int value,
+            string color)
+        {
+            var heading = ws.Range(5, from, 5, to).Merge();
+
+            heading.FirstCell().Value = label;
+            heading.Style.Font.Bold = true;
+            heading.Style.Font.FontSize = 9;
+            heading.Style.Font.FontColor =
+                XLColor.FromHtml(muted);
+
+            heading.Style.Fill.BackgroundColor =
+                XLColor.White;
+
+            var body = ws.Range(6, from, 6, to).Merge();
+
+            body.FirstCell().Value = value;
+            body.Style.NumberFormat.Format = "#,##0";
+            body.Style.Font.Bold = true;
+            body.Style.Font.FontSize = 16;
+            body.Style.Font.FontColor =
+                XLColor.FromHtml(color);
+
+            var box = ws.Range(5, from, 6, to);
+
+            box.Style.Alignment.Horizontal =
+                XLAlignmentHorizontalValues.Center;
+
+            box.Style.Alignment.Vertical =
+                XLAlignmentVerticalValues.Center;
+
+            box.Style.Border.OutsideBorder =
+                XLBorderStyleValues.Thin;
+
+            box.Style.Border.OutsideBorderColor =
+                XLColor.FromHtml(color);
+        }
+
+        Card(1, 2, "TOTAL CONNECTORS", data.Count, purple);
+        Card(3, 4, "AVAILABLE STOCK", totalStock, blue);
+        Card(5, 6, "LOW STOCK ITEMS", lowStock, red);
+        Card(7, 8, "SAFE STOCK ITEMS", safeStock, green);
+        Card(9, 11, "ACTIVE CONNECTORS", activeConnectors, amber);
+
+        ws.Row(5).Height = 21;
+        ws.Row(6).Height = 28;
+
+        // TABLE HEADERS
+        const int headerRow = 8;
+
+        string[] headers =
+        {
+            "S.NO",
+            "TESTING STATION",
+            "PROJECT",
+            "CONNECTOR TYPE",
+            "SPARE ITEM",
+            "LIFE CYCLE",
+            "AVAILABLE STOCK",
+            "ALERT MIN",
+            "UNIT COST (INR)",
+            "UNIT COST (CNY)",
+            "STATUS"
+        };
+
+        for (int i = 0; i < headers.Length; i++)
+            ws.Cell(headerRow, i + 1).Value = headers[i];
+
+        var headerRange = ws.Range(headerRow, 1, headerRow, 11);
+
+        headerRange.Style.Font.Bold = true;
+        headerRange.Style.Font.FontColor = XLColor.White;
+        headerRange.Style.Fill.BackgroundColor =
+            XLColor.FromHtml(navy);
+
+        headerRange.Style.Alignment.Horizontal =
+            XLAlignmentHorizontalValues.Center;
+
+        headerRange.Style.Alignment.Vertical =
+            XLAlignmentVerticalValues.Center;
+
+        headerRange.Style.Alignment.WrapText = true;
+
+        ws.Row(headerRow).Height = 30;
+
+        // DATA ROWS
+        int row = headerRow + 1;
+        int serial = 1;
+
+        foreach (var item in data)
+        {
+            ws.Cell(row, 1).Value = serial;
+            ws.Cell(row, 2).Value = item.StationProfile ?? "";
+            ws.Cell(row, 3).Value = item.ProjectCode ?? "";
+            ws.Cell(row, 4).Value = item.ConnectorCodeType ?? "";
+            ws.Cell(row, 5).Value = item.DescriptionPartNo ?? "";
+            ws.Cell(row, 6).Value = item.LifeCycleLimit ?? "";
+            ws.Cell(row, 7).Value = item.BaseStock;
+            ws.Cell(row, 8).Value = item.AlertThreshold;
+            ws.Cell(row, 9).Value = item.UnitCostINR;
+            ws.Cell(row, 10).Value = item.UnitCostCNY ?? 0;
+
+            bool isLow = string.Equals(
+                item.StockStatus?.Trim(),
+                "LOW STOCK",
+                StringComparison.OrdinalIgnoreCase);
+
+            ws.Cell(row, 11).Value = isLow ? "LOW STOCK" : "SAFE";
+
+            // Alternating row colours
+            if (serial % 2 == 0)
+            {
+                ws.Range(row, 1, row, 11)
+                    .Style.Fill.BackgroundColor =
+                    XLColor.FromHtml("#F5F7FB");
+            }
+
+            // Currency formatting
+            ws.Cell(row, 9).Style.NumberFormat.Format =
+                "₹#,##0.00";
+
+            ws.Cell(row, 10).Style.NumberFormat.Format =
+                "¥#,##0.00";
+
+            // Stock status colours
+            ws.Cell(row, 11).Style.Font.Bold = true;
+
+            ws.Cell(row, 11).Style.Font.FontColor =
+                XLColor.FromHtml(isLow ? red : green);
+
+            ws.Cell(row, 11).Style.Alignment.Horizontal =
+                XLAlignmentHorizontalValues.Center;
+
+            ws.Cell(row, 5).Style.Font.Bold = true;
+            ws.Cell(row, 7).Style.Font.Bold = true;
+
+            row++;
+            serial++;
+        }
+
+        // TABLE BORDERS
+        var tableRange = ws.Range(
+            headerRow,
+            1,
+            Math.Max(headerRow, row - 1),
+            11);
+
+        tableRange.Style.Border.OutsideBorder =
+            XLBorderStyleValues.Thin;
+
+        tableRange.Style.Border.InsideBorder =
+            XLBorderStyleValues.Thin;
+
+        tableRange.Style.Border.OutsideBorderColor =
+            XLColor.FromHtml(border);
+
+        tableRange.Style.Border.InsideBorderColor =
+            XLColor.FromHtml(border);
+
+        tableRange.Style.Alignment.Vertical =
+            XLAlignmentVerticalValues.Center;
+
+        // GRAND TOTAL
+        int totalRow = row + 1;
+
+        ws.Range(totalRow, 1, totalRow, 6).Merge();
+
+        ws.Cell(totalRow, 1).Value = "GRAND TOTAL";
+
+        ws.Cell(totalRow, 1).Style.Alignment.Horizontal =
+            XLAlignmentHorizontalValues.Right;
+
+        ws.Cell(totalRow, 1).Style.Font.Bold = true;
+
+        ws.Cell(totalRow, 7).Value = totalStock;
+        ws.Cell(totalRow, 7).Style.Font.Bold = true;
+
+        var totalRange = ws.Range(totalRow, 1, totalRow, 11);
+
+        totalRange.Style.Fill.BackgroundColor =
+            XLColor.FromHtml("#E0E7FF");
+
+        totalRange.Style.Font.FontColor =
+            XLColor.FromHtml(navy);
+
+        totalRange.Style.Border.OutsideBorder =
+            XLBorderStyleValues.Thin;
+
+        totalRange.Style.Border.OutsideBorderColor =
+            XLColor.FromHtml("#C7D2FE");
+
+        totalRange.Style.Alignment.Vertical =
+            XLAlignmentVerticalValues.Center;
+
+        ws.Row(totalRow).Height = 25;
+
+        // FILTER AND FREEZE
+        if (data.Count > 0)
+        {
+            ws.Range(headerRow, 1, row - 1, 11).SetAutoFilter();
+        }
+
+        ws.SheetView.FreezeRows(headerRow);
+
+        // PRINT SETTINGS
+        ws.PageSetup.PageOrientation =
+            XLPageOrientation.Landscape;
+
+        ws.PageSetup.PaperSize =
+            XLPaperSize.A4Paper;
+
+        ws.PageSetup.FitToPages(1, 0);
+        ws.PageSetup.PagesWide = 1;
+
+        ws.PageSetup.Margins.Top = 0.3;
+        ws.PageSetup.Margins.Bottom = 0.3;
+        ws.PageSetup.Margins.Left = 0.25;
+        ws.PageSetup.Margins.Right = 0.25;
+
+        // FOOTER
+        ws.PageSetup.Footer.Left.AddText(
+            "Foxlink Testing Spare Management System");
+
+        ws.PageSetup.Footer.Right.AddText(
+            "Page &P of &N");
+
+        // DOWNLOAD
+        using var stream = new MemoryStream();
+
+        workbook.SaveAs(stream);
+
+        return File(
+            stream.ToArray(),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            $"MasterConnector_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine($"Master Connector Excel export failed: {ex}");
+
+        TempData["ErrorMessage"] =
+            "Unable to export the Master Connector Excel report.";
+
+        return RedirectToAction(nameof(Index));
+    }
+}
+
+        [HttpGet]
+        public async Task<IActionResult> ExportPdf()
+        {
+            try
+            {
+                var result = await GetMasterConnectors(1, 100000);
+                var data = result.Connectors;
+
+                QuestPDF.Settings.License = LicenseType.Community;
+                QuestPDF.Settings.UseSystemFonts = true;
+                QuestPDF.Settings.ThrowOnMissingTextGlyphs = false;
+
+                const string navy = "#1E2A78";
+                const string purple = "#6D28D9";
+                const string blue = "#2563EB";
+                const string red = "#DC2626";
+                const string green = "#15803D";
+                const string muted = "#64748B";
+                const string border = "#E2E8F0";
+
+                int totalStock = data.Sum(x => x.BaseStock);
+                int lowStock = data.Count(x =>
+                    string.Equals(x.StockStatus?.Trim(), "LOW STOCK",
+                        StringComparison.OrdinalIgnoreCase));
+                int safeStock = data.Count - lowStock;
+                int activeConnectors = data.Count(x => x.IsActive);
+
+                string logoPath = Path.Combine(
+                    _environment.WebRootPath,
+                    "images",
+                    "Foxlink-logo.png");
+
+                byte[]? logo = System.IO.File.Exists(logoPath)
+                    ? await System.IO.File.ReadAllBytesAsync(logoPath)
+                    : null;
+
+                byte[] pdf = Document.Create(container =>
+                {
+                    container.Page(page =>
+                    {
+                        page.Size(PageSizes.A4.Landscape());
+                        page.Margin(18);
+                        page.PageColor(Colors.White);
+
+                        page.DefaultTextStyle(x =>
+                            x.FontSize(7)
+                             .FontFamily("Lato", "Segoe UI Symbol")
+                             .FontColor("#0F172A"));
+
+                        // HEADER
+                        page.Header().PaddingBottom(8).Column(header =>
+                        {
+                            header.Item().Row(row =>
+                            {
+                                row.ConstantItem(150)
+                                    .Height(42)
+                                    .AlignMiddle()
+                                    .Element(e =>
+                                    {
+                                        if (logo != null)
+                                            e.Image(logo).FitArea();
+                                        else
+                                            e.Text("FOXLINK")
+                                                .FontSize(18)
+                                                .Bold()
+                                                .FontColor(navy);
+                                    });
+
+                                row.RelativeItem()
+                                    .AlignMiddle()
+                                    .Column(title =>
+                                    {
+                                        title.Item()
+                                            .AlignCenter()
+                                            .Text("MASTER CONNECTOR INVENTORY REPORT")
+                                            .FontSize(15)
+                                            .Bold()
+                                            .FontColor(navy);
+
+                                        title.Item()
+                                            .AlignCenter()
+                                            .Text("Connector Stock & Inventory Management")
+                                            .FontSize(9)
+                                            .FontColor(muted);
+                                    });
+
+                                row.ConstantItem(170)
+                                    .AlignMiddle()
+                                    .Column(info =>
+                                    {
+                                        info.Item()
+                                            .AlignRight()
+                                            .Text($"Generated: {DateTime.Now:dd-MM-yyyy HH:mm}")
+                                            .FontColor(muted);
+
+                                        info.Item()
+                                            .AlignRight()
+                                            .Text("All connector records")
+                                            .FontColor(muted);
+                                    });
+                            });
+
+                            header.Item()
+                                .PaddingTop(6)
+                                .LineHorizontal(2)
+                                .LineColor(navy);
+                        });
+
+                        // REPORT CONTENT
+                        page.Content().Column(content =>
+                        {
+                            // SUMMARY CARDS
+                            content.Item().PaddingBottom(10).Row(row =>
+                            {
+                                row.Spacing(8);
+
+                                void Card(string label, string value, string color)
+                                {
+                                    row.RelativeItem()
+                                        .Border(1)
+                                        .BorderColor(border)
+                                        .BorderLeft(4)
+                                        .BorderColor(color)
+                                        .PaddingVertical(7)
+                                        .PaddingHorizontal(8)
+                                        .Column(card =>
+                                        {
+                                            card.Item()
+                                                .Text(label)
+                                                .FontSize(7)
+                                                .Bold()
+                                                .FontColor(muted);
+
+                                            card.Item()
+                                                .Text(value)
+                                                .FontSize(14)
+                                                .Bold()
+                                                .FontColor(color);
+                                        });
+                                }
+
+                                Card("TOTAL CONNECTORS", data.Count.ToString("N0"), purple);
+                                Card("AVAILABLE STOCK", totalStock.ToString("N0"), blue);
+                                Card("LOW STOCK ITEMS", lowStock.ToString("N0"), red);
+                                Card("SAFE STOCK ITEMS", safeStock.ToString("N0"), green);
+                                Card("ACTIVE CONNECTORS", activeConnectors.ToString("N0"), "#B45309");
+                            });
+
+                            // INVENTORY TABLE
+                            content.Item().Table(table =>
+                            {
+                                table.ColumnsDefinition(columns =>
+                                {
+                                    columns.ConstantColumn(24);       // S.No
+                                    columns.RelativeColumn(1.1f);     // Station
+                                    columns.RelativeColumn(0.8f);     // Project
+                                    columns.RelativeColumn(1.1f);     // Connector type
+                                    columns.RelativeColumn(2.0f);     // Spare item
+                                    columns.RelativeColumn(0.9f);     // Life cycle
+                                    columns.ConstantColumn(42);       // Stock
+                                    columns.ConstantColumn(42);       // Alert
+                                    columns.ConstantColumn(65);       // INR
+                                    columns.ConstantColumn(65);       // CNY
+                                    columns.ConstantColumn(55);       // Status
+                                });
+
+                                table.Header(header =>
+                                {
+                                    string[] headers =
+                                    {
+                                "S.NO",
+                                "TESTING STATION",
+                                "PROJECT",
+                                "CONNECTOR TYPE",
+                                "SPARE ITEM",
+                                "LIFE CYCLE",
+                                "STOCK",
+                                "ALERT MIN",
+                                "UNIT COST (INR)",
+                                "UNIT COST (CNY)",
+                                "STATUS"
+                            };
+
+                                    foreach (string heading in headers)
+                                    {
+                                        header.Cell()
+                                            .Background(navy)
+                                            .PaddingVertical(7)
+                                            .PaddingHorizontal(3)
+                                            .AlignCenter()
+                                            .AlignMiddle()
+                                            .Text(heading)
+                                            .FontSize(6.5f)
+                                            .Bold()
+                                            .FontColor(Colors.White);
+                                    }
+                                });
+
+                                if (data.Count == 0)
+                                {
+                                    table.Cell()
+                                        .ColumnSpan(11)
+                                        .Padding(15)
+                                        .AlignCenter()
+                                        .Text("No connector records found.")
+                                        .FontColor(muted);
+                                }
+
+                                int serial = 0;
+
+                                foreach (var item in data)
+                                {
+                                    serial++;
+
+                                    string background = serial % 2 == 0
+                                        ? "#F5F7FB"
+                                        : "#FFFFFF";
+
+                                    bool isLow = string.Equals(
+                                        item.StockStatus?.Trim(),
+                                        "LOW STOCK",
+                                        StringComparison.OrdinalIgnoreCase);
+
+                                    void Cell(string value, bool bold = false)
+                                    {
+                                        var text = table.Cell()
+                                            .Background(background)
+                                            .BorderBottom(0.5f)
+                                            .BorderColor(border)
+                                            .PaddingVertical(6)
+                                            .PaddingHorizontal(3)
+                                            .AlignMiddle()
+                                            .Text(value ?? "");
+
+                                        if (bold)
+                                            text.Bold();
+                                    }
+
+                                    Cell(serial.ToString());
+                                    Cell(item.StationProfile ?? "");
+                                    Cell(item.ProjectCode ?? "");
+                                    Cell(item.ConnectorCodeType ?? "");
+                                    Cell(item.DescriptionPartNo ?? "", true);
+                                    Cell(item.LifeCycleLimit ?? "");
+                                    Cell(item.BaseStock.ToString("N0"), true);
+                                    Cell(item.AlertThreshold.ToString("N0"));
+                                    Cell("₹" + item.UnitCostINR.ToString("N2"));
+                                    Cell(item.UnitCostCNY.HasValue
+                                        ? "¥" + item.UnitCostCNY.Value.ToString("N2")
+                                        : "-");
+
+                                    table.Cell()
+                                        .Background(background)
+                                        .BorderBottom(0.5f)
+                                        .BorderColor(border)
+                                        .Padding(5)
+                                        .AlignMiddle()
+                                        .AlignCenter()
+                                        .Text(isLow ? "LOW STOCK" : "SAFE")
+                                        .FontSize(6.5f)
+                                        .Bold()
+                                        .FontColor(isLow ? red : green);
+                                }
+
+                                // GRAND TOTAL
+                                table.Cell()
+                                    .ColumnSpan(6)
+                                    .Background("#E0E7FF")
+                                    .Padding(7)
+                                    .AlignRight()
+                                    .Text("GRAND TOTAL")
+                                    .Bold()
+                                    .FontColor(navy);
+
+                                table.Cell()
+                                    .Background("#E0E7FF")
+                                    .Padding(7)
+                                    .AlignCenter()
+                                    .Text(totalStock.ToString("N0"))
+                                    .Bold()
+                                    .FontColor(navy);
+
+                                table.Cell()
+                                    .ColumnSpan(4)
+                                    .Background("#E0E7FF")
+                                    .Padding(7)
+                                    .Text("");
+                            });
+                        });
+
+                        // FOOTER
+                        page.Footer()
+                            .PaddingTop(5)
+                            .Row(row =>
+                            {
+                                row.RelativeItem()
+                                    .Text("Foxlink Testing Spare Management System")
+                                    .FontSize(7)
+                                    .FontColor(muted);
+
+                                row.ConstantItem(120)
+                                    .AlignRight()
+                                    .Text(text =>
+                                    {
+                                        text.DefaultTextStyle(x =>
+                                            x.FontSize(7).FontColor(muted));
+
+                                        text.Span("Page ");
+                                        text.CurrentPageNumber();
+                                        text.Span(" of ");
+                                        text.TotalPages();
+                                    });
+                            });
+                    });
+                }).GeneratePdf();
+
+                return File(
+                    pdf,
+                    "application/pdf",
+                    $"MasterConnector_{DateTime.Now:yyyyMMdd_HHmmss}.pdf");
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Master Connector PDF export failed: {ex}");
+
+                TempData["ErrorMessage"] =
+                    "Unable to export the Master Connector PDF.";
+
+                return RedirectToAction(nameof(Index));
+            }
         }
 
         private async Task<(List<MasterConnector> Connectors, int TotalRecords)>

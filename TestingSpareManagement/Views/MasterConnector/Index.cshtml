@@ -43,37 +43,48 @@
 
                 <div class="report-title-left">
 
-                    <span class="report-title-icon">
-                        📋
-                    </span>
+                    <span class="report-title-icon">📋</span>
 
                     <div>
-                        <strong>
-                            Master Connector Inventory Matrix
-                        </strong>
-
-                        <small>
-                            Live connector inventory report
-                        </small>
+                        <strong>Master Connector Inventory Matrix</strong>
+                        <small>Live connector inventory report</small>
                     </div>
 
                 </div>
 
+                <div class="report-header-actions">
 
-                @if (!isEmployee)
-                {
-                    <button type="button"
-                            class="add-item-button"
-                            onclick="openConnectorForm()">
+                    @if (!isEmployee)
+                    {
+                        <button type="button"
+                                class="add-item-button"
+                                onclick="openConnectorForm()">
 
-                        <span class="add-item-icon">＋</span>
+                            <span class="add-item-icon">＋</span>
+                            <span>Add Item</span>
 
-                        <span>
-                            Add Item
-                        </span>
+                        </button>
+                    }
 
-                    </button>
-                }
+                    <a asp-controller="MasterConnector"
+                       asp-action="ExportExcel"
+                       class="mc-export-button mc-export-excel">
+
+                        <span>▣</span>
+                        EXPORT EXCEL
+
+                    </a>
+
+                    <a asp-controller="MasterConnector"
+                       asp-action="ExportPdf"
+                       class="mc-export-button mc-export-pdf">
+
+                        <span>▣</span>
+                        EXPORT PDF
+
+                    </a>
+
+                </div>
 
             </div>
 

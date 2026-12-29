@@ -37,6 +37,15 @@ namespace TestingSpareManagement.Services
             "China Purchase_CN", StringComparison.OrdinalIgnoreCase);
         private static string Money(PrPoItem x, decimal v) => IsRmb(x) ? Rmb(v) : Inr(v);
 
+        // Check whether the item has been delivered to the floor
+        private static bool IsDeliveredToFloor(PrPoItem x)
+        {
+            return string.Equals(
+                x.ShipmentStatus?.Trim(),
+                "Delivered to Floor",
+                StringComparison.OrdinalIgnoreCase);
+        }
+
         // ============================== PDF ==============================
         public static byte[] Pdf(List<PrPoItem> data, int year, string scope, byte[]? logo)
         {
@@ -47,7 +56,7 @@ namespace TestingSpareManagement.Services
             int totalQty = data.Sum(x => x.Quantity);
             decimal totalInr = data.Where(x => !IsRmb(x)).Sum(x => x.TotalCost);
             decimal totalRmb = data.Where(IsRmb).Sum(x => x.TotalCost);
-            int delivered = data.Count(x => x.PoStatus == "Delivered");
+            int delivered = data.Count(IsDeliveredToFloor);
 
             return Document.Create(container =>
             {
@@ -284,7 +293,7 @@ namespace TestingSpareManagement.Services
             Card(5, 7, "TOTAL QUANTITY", data.Sum(x => x.Quantity), "#,##0", Blue);
             Card(9, 12, "TOTAL COST (INR)", data.Where(x => !IsRmb(x)).Sum(x => x.TotalCost), "₹#,##0.00", Red);
             Card(14, 16, "TOTAL COST (RMB)", data.Where(IsRmb).Sum(x => x.TotalCost), "¥#,##0.00", Amber);
-            Card(18, 20, "DELIVERED", data.Count(x => x.PoStatus == "Delivered"), "#,##0", "#15803D");
+            Card(18, 20, "DELIVERED", data.Count(IsDeliveredToFloor), "#,##0", "#15803D");
 
             // Table
             const int headerRow = 8;
